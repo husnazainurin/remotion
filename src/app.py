@@ -40,6 +40,9 @@ hand_strengthening_page = st.Page(
     title="Hand Strengthening",
     visibility="hidden",
 )
+
+
+
 hand_opposition_page = st.Page(
     "view/hand-opposition.py",
     title="Hand Opposition",
@@ -65,5 +68,5 @@ pg = st.navigation(
     ],
     position="top",
 )
-
+pg = st.navigation([hand_strengthening_page])
 pg.run()
