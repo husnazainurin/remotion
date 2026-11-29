@@ -235,7 +235,7 @@ hr {
     color: #FFFFFF !important;
 }
 
-/* Info Card (For Privacy / Therapist Section) */
+/* Info Card (Therapist Section) */
 .info-card {
     background: var(--surface);
     border: 1px solid var(--border);
