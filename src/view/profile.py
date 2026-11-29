@@ -1,8 +1,8 @@
 import html
 import streamlit as st
 from pathlib import Path
-from database.patients import update_patient_referral_code
-from database.therapists import get_therapist_for_patient, get_therapist_by_referral_code
+# from database.patients import update_patient_referral_code
+# from database.therapists import get_therapist_for_patient, get_therapist_by_referral_code
 
 # 1. Page Configuration (Must be first)
 st.set_page_config(
@@ -28,17 +28,17 @@ load_css("profile.css")
 if "user" in st.session_state and st.session_state["user"] is not None:
     user = st.session_state["user"]
 
-    # Fetch linked physiotherapist from database
-    therapist = get_therapist_for_patient(user["user_id"])
+#     # # Fetch linked physiotherapist from database
+#     # therapist = get_therapist_for_patient(user["user_id"])
 
-    # Prepare display values safely
+#     # Prepare display values safely
     raw_username = user.get("username", "Patient")
     safe_username = html.escape(str(raw_username))
     safe_user_id = html.escape(str(user.get("user_id", "")))
     initials = "".join([part[0].upper() for part in str(raw_username).split()[:2]]) or "PT"
-    care_mode = "Therapist-Supervised" if therapist else "Independent Home Rehab"
+    # care_mode = "Therapist-Supervised" if therapist else "Independent Home Rehab"
 
-    # 4. Top Header Bar
+#     # 4. Top Header Bar
     top_left, top_right = st.columns([6, 1], vertical_alignment="center")
     with top_left:
         st.html('<span class="brand-badge">✦ ReMOTION • Patient Profile</span>')
@@ -47,7 +47,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             st.session_state["user"] = None
             st.rerun()
 
-    # 5. Patient Profile Hero Card
+#     # 5. Patient Profile Hero Card
     st.html(
         f"""
         <div class="hero-card">
@@ -63,12 +63,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                         <p>Welcome to ReMOTION! Review your care setup and select a rehabilitation module below.</p>
                     </div>
                 </div>
-                <div class="profile-summary-box">
-                    <div class="summary-item">
-                        <span class="summary-label">Rehab Mode</span>
-                        <span class="summary-value">{care_mode}</span>
-                    </div>
-                </div>
+                
             </div>
         </div>
         """
@@ -126,55 +121,55 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     st.html('<div class="section-title" style="margin-top: 2.25rem;">Care Team &amp; Data Privacy</div>')
     therapist_col, privacy_col = st.columns([3, 2], gap="large")
 
-    with therapist_col:
-        if therapist:
-            safe_therapist_name = html.escape(str(therapist["therapist_name"]))
-            safe_ref_code = html.escape(str(therapist["referral_code"]))
-            st.html(
-                f"""
-                <div class="info-card">
-                    <div class="info-card-header">
-                        <span class="info-icon info-icon-primary">🩺</span>
-                        <div>
-                            <h4>{safe_therapist_name}</h4>
-                            <span class="info-subtitle">Assigned Physiotherapist • Referral Code: <strong>{safe_ref_code}</strong></span>
-                        </div>
-                    </div>
-                    <p><strong>Progress Synced:</strong> Your quantitative exercise scores and repetitions are shared automatically with your physiotherapist.</p>
-                </div>
-                """
-            )
-        else:
-            st.html(
-                """
-                <div class="info-card" style="border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; padding-bottom: 1rem;">
-                    <div class="info-card-header">
-                        <span class="info-icon info-icon-primary">🩺</span>
-                        <div>
-                            <h4>No Assigned Physiotherapist</h4>
-                            <span class="info-subtitle">Independent Home-Rehabilitation Mode</span>
-                        </div>
-                    </div>
-                    <p>Have a clinic referral code? Link your physiotherapist below so your repetition counts and exercise scores sync with your care provider.</p>
-                </div>
-                """
-            )
-            with st.form("link_therapist_form"):
-                new_code = st.text_input(
-                    "Referral Code",
-                    placeholder="e.g., PHY676767",
-                    label_visibility="collapsed",
-                )
-                if st.form_submit_button("Link Physiotherapist", use_container_width=True):
-                    cleaned_code = new_code.strip()
-                    matched = get_therapist_by_referral_code(cleaned_code)
-                    if matched:
-                        update_patient_referral_code(user["user_id"], cleaned_code)
-                        st.session_state["user"]["referral_code"] = cleaned_code
-                        st.rerun()
-                    else:
-                        st.error("Invalid referral code. Please check with your physiotherapist.")
+    # with therapist_col:
+        # if therapist:
+        #     safe_therapist_name = html.escape(str(therapist["therapist_name"]))
+        #     safe_ref_code = html.escape(str(therapist["referral_code"]))
+        #     st.html(
+        #         f"""
+        #         <div class="info-card">
+        #             <div class="info-card-header">
+        #                 <span class="info-icon info-icon-primary">🩺</span>
+        #                 <div>
+        #                     <h4>{safe_therapist_name}</h4>
+        #                     <span class="info-subtitle">Assigned Physiotherapist • Referral Code: <strong>{safe_ref_code}</strong></span>
+        #                 </div>
+        #             </div>
+        #             <p><strong>Progress Synced:</strong> Your quantitative exercise scores and repetitions are shared automatically with your physiotherapist.</p>
+        #         </div>
+        #         """
+        #     )
+        # else:
+        #     st.html(
+        #         """
+        #         <div class="info-card" style="border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: none; padding-bottom: 1rem;">
+        #             <div class="info-card-header">
+        #                 <span class="info-icon info-icon-primary">🩺</span>
+        #                 <div>
+        #                     <h4>No Assigned Physiotherapist</h4>
+        #                     <span class="info-subtitle">Independent Home-Rehabilitation Mode</span>
+        #                 </div>
+        #             </div>
+        #             <p>Have a clinic referral code? Link your physiotherapist below so your repetition counts and exercise scores sync with your care provider.</p>
+        #         </div>
+        #         """
+        #     )
+            # with st.form("link_therapist_form"):
+            #     new_code = st.text_input(
+            #         "Referral Code",
+            #         placeholder="e.g., PHY676767",
+            #         label_visibility="collapsed",
+            #     )
+            #     if st.form_submit_button("Link Physiotherapist", use_container_width=True):
+            #         cleaned_code = new_code.strip()
+            #         matched = get_therapist_by_referral_code(cleaned_code)
+            #         if matched:
+            #             update_patient_referral_code(user["user_id"], cleaned_code)
+            #             st.session_state["user"]["referral_code"] = cleaned_code
+            #             st.rerun()
+            #         else:
+            #             st.error("Invalid referral code. Please check with your physiotherapist.")
 
 
-else:
-    st.error("An error has occured. Please log in again :(")
+# else:
+#     st.error("An error has occured. Please log in again :(")

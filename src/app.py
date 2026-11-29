@@ -68,5 +68,5 @@ pg = st.navigation(
     ],
     position="top",
 )
-pg = st.navigation([hand_strengthening_page])
+
 pg.run()

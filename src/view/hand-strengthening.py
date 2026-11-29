@@ -78,7 +78,7 @@ with camera_col:
     st.html(
         """
         <div class="calibration-strip">
-            <div class="calib-item">📏 <strong>Distance:</strong> 40–60 cm from lens</div>
+            <div class="calib-item">📏 <strong>Distance:</strong> 50 - 60 cm from lens</div>
             <div class="calib-item">💡 <strong>Lighting:</strong> Bright, front-facing light</div>
             <div class="calib-item">🖐️ <strong>Position:</strong> Keep full palm inside frame</div>
         </div>
