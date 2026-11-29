@@ -40,6 +40,9 @@ hand_strengthening_page = st.Page(
     title="Hand Strengthening",
     visibility="hidden",
 )
+
+
+
 hand_opposition_page = st.Page(
     "view/hand-opposition.py",
     title="Hand Opposition",

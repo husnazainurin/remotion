@@ -1,56 +1,149 @@
 import streamlit as st
 from pathlib import Path
 import sys
+from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
+from src.model.landmarker import HandLandmarkerProcessor
 
-from streamlit_webrtc import (
-    webrtc_streamer,
-    VideoProcessorBase
+st.set_page_config(
+    page_title="Hand Strengthening | ReMOTION",
+    layout="wide",
 )
 
-# Locate project root
-ROOT_DIR = Path(__file__).resolve().parents[2]
 
-# Add project root to Python path
+ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 
-from src.model.landmarker import HandLandmarkerProcessor
+def load_css(file_name):
+    css_path = ROOT_DIR / "css" / file_name
+    if css_path.exists():
+        st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+load_css("profile.css")
+load_css("exercise.css")
 
 
-st.title("Hand Strengthening Exercise")
-
-
-class VideoProcessor(VideoProcessorBase):
-
-    def __init__(self):
-
-        # Initialize the reusable landmarker
-        self.processor = HandLandmarkerProcessor()
-
-    def recv(self, frame):
-
-        # Receive live video frame from Streamlit
-        img = frame.to_ndarray(format="bgr24")
-
-        # Process frame using MediaPipe
-        annotated_frame, result = self.processor.process_frame(
-            img
-        )
-
-        # Return processed video frame
-        return frame.from_ndarray(
-            annotated_frame,
-            format="bgr24"
-        )
-
-
-webrtc_streamer(
-    key="hand_tracking",
-    video_processor_factory=VideoProcessor,
-    media_stream_constraints={
-        "video": True,
-        "audio": False
-    },
-    async_processing=True
+st.html(
+    """
+    <div class="exercise-hero">
+        <div class="exercise-hero-content">
+            <div>
+                <span class="module-pill">Full-Hand Flexion &amp; Extension</span>
+                <h1>Hand Strengthening Exercise</h1>
+                <p>Follow the 4-step open-and-close cycle in front of your camera to build finger grip endurance.</p>
+            </div>
+        </div>
+    </div>
+    """
 )
+
+
+camera_col, guide_col = st.columns([7, 5], gap="large")
+
+with camera_col:
+   
+    st.html(
+        """
+        <div class="studio-header">
+            <div class="studio-title">
+                <span class="live-indicator"></span>
+                <span>Live Hand-Landmark Camera Feed</span>
+            </div>
+            <span class="studio-hint">Click <strong>START</strong> below to activate camera</span>
+        </div>
+        """
+    )
+
+    
+    class VideoProcessor(VideoProcessorBase):
+        def __init__(self):
+            self.processor = HandLandmarkerProcessor()
+
+        def recv(self, frame):
+            img = frame.to_ndarray(format="bgr24")
+            annotated_frame, result = self.processor.process_frame(img)
+            return frame.from_ndarray(annotated_frame, format="bgr24")
+
+    webrtc_streamer(
+        key="hand_tracking",
+        video_processor_factory=VideoProcessor,
+        media_stream_constraints={
+            "video": True,
+            "audio": False,
+        },
+        async_processing=True,
+    )
+
+   
+    st.html(
+        """
+        <div class="calibration-strip">
+            <div class="calib-item">📏 <strong>Distance:</strong> 50 - 60 cm from lens</div>
+            <div class="calib-item">💡 <strong>Lighting:</strong> Bright, front-facing light</div>
+            <div class="calib-item">🖐️ <strong>Position:</strong> Keep full palm inside frame</div>
+        </div>
+        """
+    )
+
+with guide_col:
+   
+    st.html(
+        """
+        <div class="guide-card">
+            <div class="info-card-header">
+                <span class="info-icon info-icon-primary">📋</span>
+                <div>
+                    <h4>Exercise Form Guide</h4>
+                    <span class="info-subtitle">Perform slowly with controlled tension</span>
+                </div>
+            </div>
+
+            <div class="step-list">
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">
+                        <strong>Wide Finger Spread</strong>
+                        <span>Open your palm facing the camera and extend all five fingers wide apart.</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        <strong>Controlled Curl</strong>
+                        <span>Slowly bend your fingers inward from the top joints down into a gentle, full fist.</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        <strong>Squeeze &amp; Hold</strong>
+                        <span>Hold the closed fist without forcing past discomfort.</span>
+                    </div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-text">
+                        <strong>Smooth Release</strong>
+                        <span>Extend back to the starting open-hand position to complete 1 repetition.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        """
+    )
+
+    
+    st.html(
+        """
+        <div class="info-card" style="margin-top: 1.25rem;">
+            <div class="info-card-header">
+                <span class="info-icon info-icon-secondary">🔒</span>
+                <div>
+                    <h4>Local Webcam Privacy</h4>
+                    <span class="info-subtitle">Zero Video Recording</span>
+                </div>
+            </div>
+            <p>Your webcam feed is processed locally in real time for hand-landmark tracking and is <strong>not</strong> stored as video. Only quantitative exercise scores and repetitions are saved.</p>
+        </div>
+        """
+    )
