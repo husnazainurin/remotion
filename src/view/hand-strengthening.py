@@ -4,6 +4,11 @@ import sys
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
 from src.model.landmarker import HandLandmarkerProcessor
 
+from auth.permissions import PATIENT, require_role
+
+# Role authentication
+user = require_role([PATIENT])
+
 st.set_page_config(
     page_title="Hand Strengthening | ReMOTION",
     layout="wide",

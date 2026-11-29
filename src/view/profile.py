@@ -4,6 +4,10 @@ from pathlib import Path
 # from database.patients import update_patient_referral_code
 # from database.therapists import get_therapist_for_patient, get_therapist_by_referral_code
 
+from auth.permissions import PATIENT, require_role
+
+user = require_role([PATIENT])
+
 # 1. Page Configuration (Must be first)
 st.set_page_config(
     page_title="Patient Profile | ReMOTION",
@@ -38,14 +42,6 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     initials = "".join([part[0].upper() for part in str(raw_username).split()[:2]]) or "PT"
     # care_mode = "Therapist-Supervised" if therapist else "Independent Home Rehab"
 
-#     # 4. Top Header Bar
-    top_left, top_right = st.columns([6, 1], vertical_alignment="center")
-    with top_left:
-        st.html('<span class="brand-badge">✦ ReMOTION • Patient Profile</span>')
-    with top_right:
-        if st.button("Log Out", key="logout_btn", use_container_width=True):
-            st.session_state["user"] = None
-            st.rerun()
 
 #     # 5. Patient Profile Hero Card
     st.html(
@@ -55,10 +51,6 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                 <div class="profile-identity">
                     <div class="avatar-circle">{initials}</div>
                     <div class="hero-text">
-                        <div class="profile-badges">
-                            <span class="role-pill">Patient Account</span>
-                            <span class="id-pill">ID: #{safe_user_id}</span>
-                        </div>
                         <h1>{safe_username}</h1>
                         <p>Welcome to ReMOTION! Review your care setup and select a rehabilitation module below.</p>
                     </div>
