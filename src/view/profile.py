@@ -1,16 +1,20 @@
 import html
 import streamlit as st
 from pathlib import Path
-from database.patients import update_patient_referral_code
-from database.therapists import get_therapist_for_patient, get_therapist_by_referral_code
+from database.patients import get_therapist, update_patient_referral_code
 
-# 1. Page Configuration (Must be first)
+
+from auth.permissions import PATIENT, require_role
+
+user = require_role([PATIENT])
+
+# Page Configuration
 st.set_page_config(
     page_title="Patient Profile | ReMOTION",
     layout="wide",
 )
 
-# 2. Load External CSS
+# Load External CSS
 def load_css(file_name):
     """Load an external CSS stylesheet."""
     css_path = (
@@ -24,51 +28,30 @@ def load_css(file_name):
 
 load_css("profile.css")
 
-# 3. Session State Guard
+# Session State Guard
 if "user" in st.session_state and st.session_state["user"] is not None:
+
     user = st.session_state["user"]
 
     # Fetch linked physiotherapist from database
-    therapist = get_therapist_for_patient(user["user_id"])
+    therapist = get_therapist(user['user_id'])
 
-    # Prepare display values safely
-    raw_username = user.get("username", "Patient")
-    safe_username = html.escape(str(raw_username))
-    safe_user_id = html.escape(str(user.get("user_id", "")))
-    initials = "".join([part[0].upper() for part in str(raw_username).split()[:2]]) or "PT"
+
     care_mode = "Therapist-Supervised" if therapist else "Independent Home Rehab"
 
-    # 4. Top Header Bar
-    top_left, top_right = st.columns([6, 1], vertical_alignment="center")
-    with top_left:
-        st.html('<span class="brand-badge">✦ ReMOTION • Patient Profile</span>')
-    with top_right:
-        if st.button("Log Out", key="logout_btn", use_container_width=True):
-            st.session_state["user"] = None
-            st.rerun()
 
-    # 5. Patient Profile Hero Card
+    # Patient Profile Hero Card
     st.html(
         f"""
         <div class="hero-card">
             <div class="profile-header">
                 <div class="profile-identity">
-                    <div class="avatar-circle">{initials}</div>
                     <div class="hero-text">
-                        <div class="profile-badges">
-                            <span class="role-pill">Patient Account</span>
-                            <span class="id-pill">ID: #{safe_user_id}</span>
-                        </div>
-                        <h1>{safe_username}</h1>
+                        <h1>{user['username']}</h1>
                         <p>Welcome to ReMOTION! Review your care setup and select a rehabilitation module below.</p>
                     </div>
                 </div>
-                <div class="profile-summary-box">
-                    <div class="summary-item">
-                        <span class="summary-label">Rehab Mode</span>
-                        <span class="summary-value">{care_mode}</span>
-                    </div>
-                </div>
+                
             </div>
         </div>
         """
@@ -128,7 +111,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
 
     with therapist_col:
         if therapist:
-            safe_therapist_name = html.escape(str(therapist["therapist_name"]))
+            safe_therapist_name = html.escape(str(therapist["full_name"]))
             safe_ref_code = html.escape(str(therapist["referral_code"]))
             st.html(
                 f"""
@@ -167,7 +150,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                 )
                 if st.form_submit_button("Link Physiotherapist", use_container_width=True):
                     cleaned_code = new_code.strip()
-                    matched = get_therapist_by_referral_code(cleaned_code)
+                    matched = get_therapist(cleaned_code)
                     if matched:
                         update_patient_referral_code(user["user_id"], cleaned_code)
                         st.session_state["user"]["referral_code"] = cleaned_code

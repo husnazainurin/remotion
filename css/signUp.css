@@ -1,0 +1,499 @@
+/* ============================================================
+   REMOTION SIGN-UP PAGE
+   ============================================================ */
+
+:root {
+    --primary: #9498FF;
+    --primary-dark: #777CE8;
+    --primary-light: #E9EAFF;
+
+    --secondary: #FFC694;
+    --secondary-light: #FFF0E2;
+
+    --background: #171722;
+    --surface: #FFFFFF;
+
+    --text-primary: #171722;
+    --text-secondary: #686875;
+    --text-muted: #9696A4;
+
+    --border: #EAEAF0;
+}
+
+
+/* ------------------------------------------------------------
+   1. PAGE BACKGROUND
+   ------------------------------------------------------------ */
+
+.stApp {
+    background: var(--background);
+
+    color: var(--text-primary);
+
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 100% !important;
+
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+}
+
+
+[data-testid="stHorizontalBlock"] {
+    gap: 1.5rem !important;
+}
+
+
+[data-testid="stColumn"] {
+    min-width: 0 !important;
+
+    height: auto !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+}
+
+
+[data-testid="stStatusWidget"] {
+    display: none !important;
+}
+
+
+.st-key-form {
+    background-color: #ffffff;
+}
+
+
+/* ------------------------------------------------------------
+   2. BRANDING
+   ------------------------------------------------------------ */
+
+.signup-brand {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 2.5rem;
+}
+
+
+.brand-symbol {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    color: #FFFFFF;
+
+    background: var(--primary-dark);
+
+    border-radius: 13px;
+
+    font-size: 1.2rem;
+    font-weight: 900;
+
+    box-shadow:
+        0 8px 20px rgba(119, 124, 232, 0.25);
+}
+
+
+.brand-name {
+    color: var(--text-primary);
+
+    font-size: 1.5rem;
+    font-weight: 850;
+
+    letter-spacing: -1px;
+}
+
+
+.brand-name span {
+    background:
+        linear-gradient(110deg,
+            #777CE8 5%,
+            #9498FF 45%,
+            #EBAF7E 100%);
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+}
+
+
+/* ------------------------------------------------------------
+   3. SIGN-UP HEADING
+   ------------------------------------------------------------ */
+
+.signup-heading {
+    text-align: center;
+
+    margin-bottom: 2rem;
+}
+
+
+.signup-eyebrow {
+    display: inline-block;
+
+    color: var(--primary-dark);
+
+    font-size: 0.7rem;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 1rem;
+}
+
+
+.signup-heading h1 {
+    color: var(--text-primary);
+
+    font-size: clamp(2.2rem, 4vw, 2.8rem);
+
+    font-weight: 850;
+
+    line-height: 1.12;
+
+    letter-spacing: -2px;
+
+    margin: 0 0 1.2rem;
+}
+
+
+.gradient-text {
+    background:
+        linear-gradient(110deg,
+            #777CE8 5%,
+            #9498FF 45%,
+            #EBAF7E 100%);
+
+    -webkit-background-clip: text;
+    background-clip: text;
+
+    -webkit-text-fill-color: transparent;
+}
+
+
+.signup-heading p {
+    color: var(--text-secondary);
+
+    font-size: 0.9rem;
+
+    line-height: 1.8;
+
+    margin: 0;
+}
+
+
+/* ------------------------------------------------------------
+   4. PROFILE PICTURE
+   ------------------------------------------------------------ */
+
+.picture-heading {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    color: var(--text-primary);
+
+    font-size: 0.72rem;
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+
+    margin-bottom: 0.7rem;
+}
+
+
+.picture-heading span {
+    color: var(--primary-dark);
+
+    background: var(--primary-light);
+
+    padding: 4px 8px;
+
+    border-radius: 6px;
+
+    font-size: 0.6rem;
+}
+
+
+/* File uploader */
+
+[data-testid="stFileUploader"] {
+    margin-bottom: 1rem;
+}
+
+
+[data-testid="stFileUploaderDropzone"] {
+    min-height: 80px !important;
+
+    background: rgba(255, 255, 255, 0.75) !important;
+
+    border: 1px dashed rgba(148, 152, 255, 0.55) !important;
+
+    border-radius: 14px !important;
+}
+
+
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--primary-dark) !important;
+
+    background: var(--primary-light) !important;
+}
+
+
+
+.form-section-label {
+    color: var(--text-primary);
+
+    font-size: 0.72rem;
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+
+[data-testid="stSelectbox"] label {
+    color: var(--text-primary) !important;
+
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+}
+
+
+[data-testid="stSelectbox"] [data-baseweb="select"]>div {
+    min-height: 48px;
+
+    background: #FAFAFC !important;
+
+    border: 1px solid #E6E6EF !important;
+
+    border-radius: 12px !important;
+}
+
+
+/* ------------------------------------------------------------
+   6. FORM CARD
+   ------------------------------------------------------------ */
+
+[data-testid="stForm"] {
+    background: transparent;
+    padding: 2rem !important;
+
+}
+
+
+/* ------------------------------------------------------------
+   7. INPUT LABELS
+   ------------------------------------------------------------ */
+
+[data-testid="stForm"] label {
+    color: var(--text-primary) !important;
+
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+}
+
+
+/* ------------------------------------------------------------
+   8. TEXT INPUTS
+   ------------------------------------------------------------ */
+
+[data-testid="stTextInput"] input {
+    min-height: 48px;
+
+    color: var(--text-primary) !important;
+
+    background: #FAFAFC !important;
+
+    border: 1px solid #E6E6EF !important;
+
+    border-radius: 12px !important;
+
+    font-size: 0.85rem !important;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+
+[data-testid="stTextInput"] input::placeholder {
+    color: #A5A5B2 !important;
+}
+
+
+[data-testid="stTextInput"] input:focus {
+    background: #FFFFFF !important;
+
+    border-color: var(--primary) !important;
+
+    box-shadow:
+        0 0 0 3px rgba(148, 152, 255, 0.15) !important;
+}
+
+
+/* ------------------------------------------------------------
+   9. CREATE ACCOUNT BUTTON
+   ------------------------------------------------------------ */
+
+[data-testid="stFormSubmitButton"] button {
+    min-height: 50px;
+
+    color: #FFFFFF !important;
+
+    background:
+        linear-gradient(110deg,
+            #777CE8,
+            #9498FF) !important;
+
+    border: none !important;
+
+    border-radius: 12px !important;
+
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+
+    letter-spacing: 0.5px;
+
+    margin-top: 1rem;
+
+    box-shadow:
+        0 8px 20px rgba(119, 124, 232, 0.2);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+[data-testid="stFormSubmitButton"] button:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 12px 25px rgba(119, 124, 232, 0.3);
+}
+
+
+/* ------------------------------------------------------------
+   10. LOGIN REDIRECTION
+   ------------------------------------------------------------ */
+
+.login-caption {
+    color: var(--text-muted);
+
+    text-align: center;
+
+    font-size: 0.8rem;
+}
+
+.st-key-login_button button {
+    color: var(--primary-dark) !important;
+    text-decoration: underline;
+
+    background: transparent !important;
+
+    margin-top: 0;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+[data-testid="stButton"] button:hover {
+
+    color: var(--text-primary) !important;
+
+    transform: translateY(-1px);
+}
+
+
+/* ------------------------------------------------------------
+   11. FEEDBACK MESSAGES
+   ------------------------------------------------------------ */
+
+[data-testid="stAlert"] {
+    border-radius: 12px !important;
+
+    font-size: 0.8rem !important;
+}
+
+
+/* ------------------------------------------------------------
+   12. RESPONSIVE DESIGN
+   ------------------------------------------------------------ */
+
+@media (max-width: 768px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+
+    .signup-brand {
+        margin-bottom: 2rem;
+    }
+
+
+    .signup-heading h1 {
+        font-size: 2.3rem;
+    }
+
+
+    [data-testid="stForm"] {
+        padding: 1.5rem !important;
+
+        border-radius: 20px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .signup-heading h1 {
+        font-size: 2rem;
+    }
+
+
+    .signup-heading p {
+        font-size: 0.82rem;
+    }
+
+
+    [data-testid="stForm"] {
+        padding: 1.2rem !important;
+    }
+
+}

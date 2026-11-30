@@ -1,7 +1,7 @@
 import streamlit as st
 from pathlib import Path
 
-from database.users import get_user_by_username
+from database.users import get_user_by_username, verify_password
 
 
 # ============================================================
@@ -102,9 +102,7 @@ with login_column:
         )
 
 
-# ============================================================
 # LOGIN VALIDATION
-# ============================================================
 
 if login_button:
 
@@ -129,7 +127,11 @@ if login_button:
 
         # Password validation
         else:
-            if password != user["passkey"]:
+            stored_hash = user["passkey"]
+
+            verification = verify_password(password, stored_hash)
+
+            if not verification:
                 errors.append(
                     "Incorrect password. Please try again."
                 )

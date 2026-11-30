@@ -1,62 +1,232 @@
 import streamlit as st
-from database.users import register_patient, get_list_users
+from pathlib import Path
 
+
+from database.users import create_account
+
+# Page configuration
 st.set_page_config(
-    page_title="Sign Up", layout="wide", page_icon=":raised_hand:"
+    page_title="Sign Up | ReMOTION",
+    page_icon="🤚",
+    layout="wide",
 )
 
-existing_users = get_list_users()
 
-st.title("Sign up")
-with st.form("sign-up"):
-    # Prompt username
-    _username = st.text_input("Create a username")
+# Load external styling sheet
+def load_css(file_name):
+    """Load an external CSS stylesheet."""
 
-    # Prompt password and repeat to confirm
-    _password1 = st.text_input("Create a password", type="password")
-    _password2 = st.text_input("Repeat your password", type="password")
-    _referral_code = st.text_input("Referral code (If any?):")
+    css_path = (
+        Path(__file__).resolve().parent.parent.parent
+        / "css"
+        / file_name
+    )
 
-    signup_button = st.form_submit_button("Sign Up")
+    if css_path.exists():
+        css_content = css_path.read_text(encoding="utf-8")
+        st.html(f"<style>{css_content}</style>")
 
+
+load_css("signUp.css")
+
+
+
+# Horizontal layout
+left_space, signup_column, right_space = st.columns(
+    [1, 1.2, 1]
+)
+
+
+with signup_column:
+
+    # Heading
+    st.html(
+        """
+        <div class="signup-heading">
+
+            <h1>
+                <span class="gradient-text">
+                    Sign Up
+                </span>
+            </h1>
+
+            <p>
+                Because you deserve a second chance.
+            </p>
+
+        </div>
+        """
+    )
+
+
+    # Registration container
+    with st.container (key='form', border= True):
+
+        # Detail form
+        with st.form("signup_form"):
+
+            full_name = st.text_input(
+                "Full name",
+                placeholder="Enter your full name",
+            )
+
+            username = st.text_input(
+                "Username",
+                placeholder="Choose a username",
+            )
+
+            password = st.text_input(
+                "Password",
+                placeholder="Create a password",
+                type="password",
+            )
+
+            confirm_password = st.text_input(
+                "Confirm password",
+                placeholder="Re-enter your password",
+                type="password",
+            )
+
+            referral_code = None
+
+            referral_code = st.text_input(
+                "Therapist referral code (optional)",
+                placeholder="Enter your therapist's referral code",
+            )
+
+
+            # Submit button
+            signup_button = st.form_submit_button(
+                "Create account",
+                use_container_width=True,
+            )
+
+
+        # Login redirection
+        st.html(
+            """
+            <div class="login-caption">
+                Already have an account?
+            </div>
+            """
+        )
+
+        login_button = st.button(
+            "Log in instead",
+            use_container_width=True,
+            key='login_button',
+        )
+
+
+# VALIDATION
 if signup_button:
     errors = []
 
-    # Required field checks (evaluating actual input variables)
-    if not _username.strip():
-        errors.append("Username is required.")
-    if not _password1.strip():
-        errors.append("Password is required.")
+    # Validate required fields are filled
 
-    # Check for duplicate username (case-insensitive check added)
-    cleaned_username = _username.strip()
-    if cleaned_username.casefold() in [u.casefold() for u in existing_users]:
-        errors.append("This username already exists.")
+    if not full_name.strip():
+        errors.append("Please enter your full name.")
 
-    # Password length check
-    req_length = 12
-    if len(_password1) < req_length:
-        errors.append("Password requires at least 12 characters.")
+    if not username.strip():
+        errors.append("Please enter a username.")
 
-    # Password repeat check
-    if _password1 != _password2:
-        errors.append("Passwords do not match.")
+    if not password:
+        errors.append("Please enter a password.")
 
-    # Display errors or register account
-    if errors:
-        for error in errors:
-            st.error(error)
-    else:
-        register_patient(cleaned_username, _password1, _referral_code)
 
-        # Clear Streamlit's connection query cache so newly inserted user is fetched next time
-        st.cache_data.clear()
+    # Validate usernames length and is unique
+    if username.strip():
+
+        if len(username.strip()) < 4:
+            errors.append(
+                "Username must contain at least 4 characters."
+            )
+
+        if len(username.strip()) > 50:
+            errors.append(
+                "Username cannot exceed 50 characters."
+            )
+
+
+
+
+    # Validate password length and confirmation
+    if password:
+        if len(password) < 8:
+            errors.append(
+                "Password must contain at least 8 characters."
+            )
+
+        if password != confirm_password:
+            errors.append(
+                "Passwords do not match."
+            )
+
+
+    # Validate name length
+    if full_name.strip() and len(full_name.strip()) > 100:
+        errors.append(
+            "Full name cannot exceed 100 characters."
+        )
+
 
     
 
+    # Create account if no error
+
+    if not errors:
+        try:
+
+            new_user_id = create_account(
+                username=username.strip(),
+                password=password.strip(),
+                role_id=2, # Patient
+                full_name=full_name.strip(),
+                referral_code= referral_code.strip() if referral_code.strip() else None
+                )
 
 
+            st.success(
+                "Your account has been created successfully!"
+            )
+
+            st.session_state["registration_complete"] = True
 
 
-        # Print success message
-        st.success("Account registered successfully.")
+            st.balloons()
+
+
+        except ValueError as e:
+
+            st.error(str(e))
+
+
+        except Exception as e:
+
+            st.error(
+                "Something went wrong while creating your account. "
+                "Please try again."
+            )
+
+            # Log the actual exception 
+            print(f"Registration error: {e}")
+
+
+    else:
+        for error in errors:
+            st.error(error)
+
+
+# Redirect to login after registration is complete
+if login_button:
+
+    st.switch_page("view/logIn.py")
+
+
+if st.session_state.get("registration_complete", False):
+
+    if st.button("Continue to log in", use_container_width=True):
+
+        st.session_state.pop("registration_complete", None)
+
+        st.switch_page("view/logIn.py")

@@ -817,6 +817,15 @@ hr {
         box-shadow 0.3s ease;
 }
 
+.developer-card-eyebrow{
+    color: var(--text-muted);
+
+    font-size: 1rem;
+
+    margin: 0;
+}
+
+
 
 .developer-card:hover {
     transform: translateY(-8px);
