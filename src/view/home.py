@@ -210,8 +210,6 @@ st.html(
                 </p>
 
                 <p class="about-description">
-                    [Insert your project introduction here.]
-
                     ReMOTION aims to make rehabilitation exercise
                     assessment more accessible through intelligent
                     movement tracking and automated feedback.
@@ -272,7 +270,7 @@ st.html(
                 </h2>
 
                 <p class="section-subtitle">
-                    Two minds. One shared vision.
+                    Three minds. One shared vision.
                 </p>
             </div>
 
@@ -296,21 +294,27 @@ developers = [
         "name": "Nurul Husna binti Zainurin",
         "role": "Final Year Student, KICT, IIUM, Gombak",
         "image": "dev_husna.png",
-        "number": "01",
+        "position": "Developer"
     },
     {
         "name": "Norhanim Fatihah binti Ahmad",
         "role": "Final Year Student, KICT, IIUM, Gombak",
-        "image": "image.png",
-        "number": "02",
+        "image": "dev_hanim.png",
+        "position": "Developer"
     },
+    {
+        "name": "Ts. Dr. Ahmad Anwar bin Zainuddin",
+        "role": "Asst. Professor, KICT, IIUM, Gombak",
+        "image": "sv_dranwar.png",
+        "position": "Supervisor"
+    }
 
     
 ]
 
 
 dev_columns = st.columns(4, gap="large")
-fill_column = [dev_columns[1], dev_columns[2]]
+fill_column = [dev_columns[0], dev_columns[1], dev_columns[2]]
 
 for column, developer in zip(fill_column, developers):
     with column:
@@ -322,15 +326,18 @@ for column, developer in zip(fill_column, developers):
 
         st.html(
             f"""
+
+            <div class = "developer-card-eyebrow">
+                                {developer['position']}
+            </div>
+            
             <div class="developer-card reveal">
 
                 <div class="developer-image-wrapper">
                     {developer_image}
 
-                    <span class="developer-number">
-                        {developer["number"]}
-                    </span>
                 </div>
+
 
                 <div class="developer-information">
 
@@ -353,7 +360,7 @@ for column, developer in zip(fill_column, developers):
 # ============================================================
 
 collaborator_image = render_image(
-    IMAGE_DIR / "collaborators.png",
+    IMAGE_DIR / "collab.jpg",
     "ReMOTION collaborators",
 )
 
