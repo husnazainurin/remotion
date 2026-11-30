@@ -106,7 +106,10 @@ with camera_col:
         key="hand_tracking",
         video_processor_factory=VideoProcessor,
         media_stream_constraints={
-            "video": True,
+            "video": {
+                "width": {"ideal": 1280},
+                "height": {"ideal": 1280},
+            },
             "audio": False,
         },
         async_processing=True,

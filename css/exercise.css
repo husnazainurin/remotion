@@ -189,9 +189,12 @@
 }
 
 /* WebRTC Streamlit Component Wrapper */
+/* WebRTC Streamlit Component Wrapper — Taller Viewport */
 div[data-testid="stCustomComponentV1"],
 iframe[title="streamlit_webrtc.webrtc_streamer"] {
     width: 100% !important;
+    min-height: 2000px !important;
+    height: 2000px !important;
     background: radial-gradient(circle at center, #1B1D30 0%, #0F1018 100%);
     border-left: 1px solid rgba(148, 152, 255, 0.28);
     border-right: 1px solid rgba(148, 152, 255, 0.28);
@@ -301,3 +304,4 @@ iframe[title="streamlit_webrtc.webrtc_streamer"] {
         0 18px 40px rgba(0, 0, 0, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
+
