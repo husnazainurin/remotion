@@ -2,9 +2,7 @@ import streamlit as st
 from pathlib import Path
 
 
-from database.users import create_account, get_list_users
-from database.therapists import get_referral_list
-
+from database.users import create_account
 
 # Page configuration
 st.set_page_config(

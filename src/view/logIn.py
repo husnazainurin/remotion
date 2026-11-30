@@ -127,9 +127,11 @@ if login_button:
 
         # Password validation
         else:
-            verify_password(password)
+            stored_hash = user["passkey"]
 
-            if password != user["passkey"]:
+            verification = verify_password(password, stored_hash)
+
+            if not verification:
                 errors.append(
                     "Incorrect password. Please try again."
                 )
