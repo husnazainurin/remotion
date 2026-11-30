@@ -186,10 +186,12 @@ for category in FAQ_CATEGORIES:
 st.html(
     """
     <div class="faq-contact-card">
-        <div>
-            <h3>Still have questions?</h3>
-            <p>Reach out to your supervising physiotherapist or the ReMOTION project team for further guidance.</p>
-        </div>
+        <h3>Still have questions?</h3>
+        <p>Our care support team is ready to help with your rehabilitation setup, device calibration, or referral code.</p>
     </div>
     """
 )
+
+if st.button("Contact Us →", key="btn_faq_contact", use_container_width=True):
+    st.session_state["scroll_to_contact"] = True
+    st.switch_page("view/home.py")  # Update path if home.py is in your root folder (e.g., "home.py")
