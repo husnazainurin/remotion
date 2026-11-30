@@ -2,6 +2,11 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
+from auth.permissions import ADMIN, require_role
+
+# Role authorization
+user = require_role([ADMIN])
+
 st.title("Analytics Dashboard")
 
 # Optional access control notice
