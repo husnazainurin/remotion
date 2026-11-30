@@ -1,7 +1,7 @@
 import html
 import streamlit as st
 from pathlib import Path
-from database.patients import get_therapist
+from database.patients import get_therapist, update_patient_referral_code
 
 
 from auth.permissions import PATIENT, require_role
@@ -142,21 +142,21 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                 </div>
                 """
             )
-            # with st.form("link_therapist_form"):
-            #     new_code = st.text_input(
-            #         "Referral Code",
-            #         placeholder="e.g., PHY676767",
-            #         label_visibility="collapsed",
-            #     )
-                # if st.form_submit_button("Link Physiotherapist", use_container_width=True):
-                #     cleaned_code = new_code.strip()
-                #     matched = get_therapist(cleaned_code)
-                #     if matched:
-                #         update_patient_referral_code(user["user_id"], cleaned_code)
-                #         st.session_state["user"]["referral_code"] = cleaned_code
-                #         st.rerun()
-                #     else:
-                #         st.error("Invalid referral code. Please check with your physiotherapist.")
+            with st.form("link_therapist_form"):
+                new_code = st.text_input(
+                    "Referral Code",
+                    placeholder="e.g., PHY676767",
+                    label_visibility="collapsed",
+                )
+                if st.form_submit_button("Link Physiotherapist", use_container_width=True):
+                    cleaned_code = new_code.strip()
+                    matched = get_therapist(cleaned_code)
+                    if matched:
+                        update_patient_referral_code(user["user_id"], cleaned_code)
+                        st.session_state["user"]["referral_code"] = cleaned_code
+                        st.rerun()
+                    else:
+                        st.error("Invalid referral code. Please check with your physiotherapist.")
 
 
 else:

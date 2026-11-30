@@ -3,7 +3,6 @@ import streamlit as st
 import pyodbc
 import time
 
-@st.cache_resource
 def init_connection():
 
     conn_str = (

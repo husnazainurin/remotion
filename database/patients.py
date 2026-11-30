@@ -32,26 +32,32 @@ def get_therapist(user_id):
 
     finally:
         cursor.close()
+        conn.close()
 
 
-# def update_patient_referral_code(user_id, referral_code):
-#     """Link a patient account to a therapist's referral code."""
+def update_patient_referral_code(user_id, referral_code):
+    """Link a patient account to a therapist's referral code."""
 
-#     conn = init_connection()
+    conn = init_connection()
+    cursor = conn.cursor()
 
-#     try:
-#         cursor = conn.cursor()
-#         cursor.execute(
-#             """
-#             UPDATE users
-#             SET referral_code = ?
-#             WHERE user_id = ?
-#             """),(referral_code, user_id)
-#         )
+    try:
+        cursor.execute(
+            """
+            UPDATE patients
+            SET referral_code = ?
+            WHERE user_id = ?
+            """,
+            (referral_code, user_id)
+        )
 
+        conn.commit()
 
-#     finally:
-#         cursor.close()
+        return cursor.rowcount > 0
+
+    finally:
+        cursor.close()
+        conn.close()
 
 
 

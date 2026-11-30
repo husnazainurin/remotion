@@ -31,6 +31,7 @@ def get_user_by_username(username):
 
     finally:
         cursor.close()
+        conn.close()
 
 def get_list_users():
     '''Return a list of all existing usernames'''
@@ -51,5 +52,6 @@ def get_list_users():
 
     finally:
         cursor.close()
+        conn.close()
 
 
