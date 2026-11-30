@@ -2,43 +2,23 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-from auth.permissions import ADMIN, require_role
+from database.therapists import get_list_of_patients, get_therapist_id
+from auth.permissions import THERAPIST, require_role
 
 # Role authorization
-user = require_role([ADMIN])
+user = require_role([THERAPIST])
 
-st.title("Analytics Dashboard")
+if user:
 
-# Optional access control notice
-if not st.session_state.get("logged_in", False):
-    st.warning("⚠️ You are currently in preview mode. Log in from the Login page to unlock editing.")
+    user = st.session_state["user"]
 
-# Dashboard Filters
-col_filter1, col_filter2 = st.columns([2, 1])
-with col_filter1:
-    category = st.selectbox("Select Category", ["All Products", "Electronics", "Clothing", "Software"])
-with col_filter2:
-    time_frame = st.selectbox("Timeframe", ["7 Days", "30 Days", "90 Days"])
+    # Fetch therapist id
+    therapist_id = get_therapist_id(user['user_id'])
 
-st.divider()
+    patients = get_list_of_patients(therapist_id)
 
-# Sample data generation
-np.random.seed(42)
-chart_data = pd.DataFrame(
-    np.random.randn(20, 3),
-    columns=["Sales", "Leads", "Conversions"]
-)
+    st.dataframe(patients)
 
-# Visualizations Layout
-st.subheader(f"Performance Metrics — {category} ({time_frame})")
-st.line_chart(chart_data)
+else:
+    st.write('Access denied.')
 
-col_left, col_right = st.columns(2)
-
-with col_left:
-    st.subheader("Summary Table")
-    st.dataframe(chart_data.describe(), use_container_width=True)
-
-with col_right:
-    st.subheader("Category Breakdown")
-    st.bar_chart(chart_data.mean())
