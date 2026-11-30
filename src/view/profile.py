@@ -64,7 +64,7 @@ def render_image(image_path: Path, alt_text: str = ""):
     """
 
 exercise1_image = render_image(
-    IMAGE_DIR/ "hand-strenghtening.png",
+    IMAGE_DIR/ "hand-strengthening.png",
     "Hand Strengthening Exercise"
 )
 exercise2_image = render_image(
@@ -166,7 +166,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             </div>
             """
         )
-        if st.button("Start Hand Opposition", key="btn_opposition", use_container_width=True):
+        if st.button("Start Hand Opposition ", key="btn_opposition", use_container_width=True):
             st.switch_page("view/hand-opposition.py")
 
     # 7. Care Team & Data Privacy Section
