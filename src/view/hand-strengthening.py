@@ -2,7 +2,12 @@ import streamlit as st
 from pathlib import Path
 import sys
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
-from src.model.landmarker import HandLandmarkerProcessor
+from assets.model.landmarker import HandLandmarkerProcessor
+
+import cv2
+
+from assets.model.landmarker import HandLandmarkerProcessor
+from assets.model.gesture_recognizer import GestureRecognitionProcessor
 
 from auth.permissions import PATIENT, require_role
 
@@ -60,14 +65,63 @@ with camera_col:
     )
 
     
+    
     class VideoProcessor(VideoProcessorBase):
+
         def __init__(self):
-            self.processor = HandLandmarkerProcessor()
+
+            # Initialize both MediaPipe processors
+            self.landmarker = HandLandmarkerProcessor()
+            self.gesture_recognizer = GestureRecognitionProcessor()
 
         def recv(self, frame):
+
             img = frame.to_ndarray(format="bgr24")
-            annotated_frame, result = self.processor.process_frame(img)
-            return frame.from_ndarray(annotated_frame, format="bgr24")
+
+            # 1. Detect hand landmarks and draw skeleton
+            annotated_frame, landmark_result = (
+                self.landmarker.process_frame(img)
+            )
+
+            # 2. Recognize hand gesture
+            gesture_name, confidence = (
+                self.gesture_recognizer.recognize_frame(img)
+            )
+
+            # 3. Display gesture classification
+            if gesture_name:
+
+                display_text = (
+                    f"{gesture_name} ({confidence:.2f})"
+                )
+
+            else:
+                display_text = "Gesture: Not Recognized"
+
+            cv2.putText(
+                annotated_frame,
+                display_text,
+                (20, 80),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (255, 255, 0),
+                2
+            )
+
+            return frame.from_ndarray(
+                annotated_frame,
+                format="bgr24"
+            )
+
+        def __del__(self):
+
+            # Release MediaPipe resources
+            if hasattr(self, "landmarker"):
+                self.landmarker.close()
+
+            if hasattr(self, "gesture_recognizer"):
+                self.gesture_recognizer.close()
+
 
     webrtc_streamer(
         key="hand_tracking",
