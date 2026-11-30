@@ -29,20 +29,6 @@ def load_css(file_name):
 
 load_css("signUp.css")
 
-# Branding header
-st.html(
-    """
-    <div class="signup-brand">
-
-        <div class="brand-symbol">R</div>
-
-        <div class="brand-name">
-            Re<span>MOTION</span>
-        </div>
-
-    </div>
-    """
-)
 
 
 # Horizontal layout
@@ -58,15 +44,9 @@ with signup_column:
         """
         <div class="signup-heading">
 
-            <div class="signup-eyebrow">
-                Nice to meet you!
-            </div>
-
             <h1>
-                Create your
-                <br>
                 <span class="gradient-text">
-                    ReMOTION account.
+                    Sign Up
                 </span>
             </h1>
 
