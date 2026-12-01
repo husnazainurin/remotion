@@ -1,0 +1,100 @@
+/* Hero Header */
+.faq-hero {
+    padding: 2rem 0 1.5rem 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    margin-bottom: 2rem;
+}
+
+.faq-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+}
+
+.faq-title {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 0.75rem 0;
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.faq-subtitle {
+    font-size: 1.05rem;
+    color: #475569;
+    max-width: 640px;
+    margin: 0;
+}
+
+/* Category Section Headers */
+.faq-category-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2rem 0 0.85rem 0;
+}
+
+.category-number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.1);
+    color: #2563eb;
+}
+
+.faq-category-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Streamlit Expander Customization */
+div[data-testid="stExpander"] {
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 12px;
+    margin-bottom: 0.6rem;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+div[data-testid="stExpander"] summary p {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #0f172a;
+}
+
+.faq-answer {
+    color: #334155;
+    line-height: 1.65;
+    font-size: 0.96rem;
+    margin: 0.25rem 0;
+}
+
+/* Bottom Support Card */
+.faq-contact-card {
+    margin-top: 2.5rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.07), rgba(14, 165, 233, 0.07));
+    border: 1px solid rgba(37, 99, 235, 0.18);
+}
+
+.faq-contact-card h3 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.15rem;
+}
+
+.faq-contact-card p {
+    margin: 0;
+    color: #475569;
+    font-size: 0.95rem;
+}

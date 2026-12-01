@@ -1,13 +1,76 @@
 import html
 import streamlit as st
+import base64
 from pathlib import Path
 from database.patients import get_therapist, update_patient_referral_code
 
 
 from auth.permissions import PATIENT, require_role
 
+
 user = require_role([PATIENT])
 
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+IMAGE_DIR = ROOT_DIR/ "assets" / "images"
+
+def image_to_base64(image_path: Path):
+    """
+    Convert a local image into a base64 string.
+
+    This allows local images to be displayed inside
+    custom HTML components.
+    """
+
+    if not image_path.exists():
+        return None
+
+    with open(image_path, "rb") as image_file:
+        encoded_image = base64.b64encode(
+            image_file.read()
+        ).decode("utf-8")
+
+    extension = image_path.suffix.lower()
+
+    mime_types = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }
+
+    mime_type = mime_types.get(extension, "image/jpeg")
+
+    return f"data:{mime_type};base64,{encoded_image}"
+
+
+def render_image(image_path: Path, alt_text: str = ""):
+    """Return an HTML image tag if the image exists."""
+
+    image_data = image_to_base64(image_path)
+
+    if image_data:
+        return f"""
+            <img
+                src="{image_data}"
+                alt="{alt_text}"
+                class="custom-image"
+            >
+        """
+
+    return """
+        <div class="image-placeholder">
+            <span>IMAGE PLACEHOLDER</span>
+        </div>
+    """
+
+exercise1_image = render_image(
+    IMAGE_DIR/ "hand-strengthening.png",
+    "Hand Strengthening Exercise"
+)
+exercise2_image = render_image(
+    IMAGE_DIR/ "hand-opposition.png",
+    "Hand Opposition Exercise"
+)
 # Page Configuration
 st.set_page_config(
     page_title="Patient Profile | ReMOTION",
@@ -64,11 +127,12 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     # Hand Strengthening
     with left_col:
         st.html(
-            """
+            f"""
             <div class="exercise-card">
                 <div class="card-img-wrapper">
+                    {exercise1_image}
                     <span class="tag tag-primary">Module 01 • Grip &amp; Flexion</span>
-                    <img src="https://cdn.aarp.net/content/dam/aarpe/en/home/health/healthy-living/exercises-prevent-arthritis/_jcr_content/root/container_main/container_body_main/container_body3/container_body_cf/body_three_cf_one/par6/articlecontentfragme/cfimage.coreimg.50.932.jpeg/content/dam/aarp/health/conditions_treatments/2021/12/1140-finger-spread.jpg" alt="Hand Strengthening" />
+                        
                 </div>
                 <div class="card-body">
                     <h3>Hand Strengthening</h3>
@@ -86,11 +150,11 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     # Hand Opposition
     with right_col:
         st.html(
-            """
+            f"""
             <div class="exercise-card">
                 <div class="card-img-wrapper">
                     <span class="tag tag-secondary">Module 02 • Fine Motor</span>
-                    <img src="https://www.aarp.org/content/dam/aarp/health/conditions_treatments/2021/12/1140-finger-touch.jpg" alt="Hand Opposition" />
+                    {exercise2_image}
                 </div>
                 <div class="card-body">
                     <h3>Hand Opposition</h3>
@@ -102,7 +166,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             </div>
             """
         )
-        if st.button("Start Hand Opposition", key="btn_opposition", use_container_width=True):
+        if st.button("Start Hand Opposition ", key="btn_opposition", use_container_width=True):
             st.switch_page("view/hand-opposition.py")
 
     # 7. Care Team & Data Privacy Section

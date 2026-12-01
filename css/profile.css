@@ -6,23 +6,25 @@
     --secondary: #FFC694;
     --secondary-light: #FFF0E2;
 
-    --background: #FAFAFC;
-    --surface: #FFFFFF;
+    --background: #13131D;
+    --surface: #1E1F2E;
+    --surface-elevated: #26283B;
 
-    --text-primary: #171722;
-    --text-secondary: #686875;
-    --text-muted: #9696A4;
+    --text-primary: #F8F8FC;
+    --text-secondary: #B4B6C8;
+    --text-tertiary: #D6D8E8;
+    --text-muted: #8E90A6;
 
-    --border: #EAEAF0;
+    --border: rgba(255, 255, 255, 0.1);
 
-    --radius-large: 30px;
-    --radius-medium: 20px;
+    --radius-large: 26px;
+    --radius-medium: 18px;
 
-    --shadow-soft: 0 15px 45px rgba(45, 45, 85, 0.07); 
+    --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.35);
 }
 
 .stApp {
-    background: var(--background);
+    background: radial-gradient(circle at 15% 0%, #22243A 0%, var(--background) 55%);
     color: var(--text-primary);
     font-family: "Inter", "Segoe UI", sans-serif;
 }
@@ -50,14 +52,14 @@ body,
 }
 
 ::-webkit-scrollbar-track {
-    background: #171722;
+    background: var(--background);
     border-left: 1px solid rgba(148, 152, 255, 0.15);
 }
 
 ::-webkit-scrollbar-thumb {
     background: #3a3b52;
     border-radius: 6px;
-    border: 3px solid #171722;
+    border: 3px solid var(--background);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -79,8 +81,9 @@ hr {
 /* Top Bar Badge */
 .brand-badge {
     display: inline-block;
-    background: var(--primary-light);
-    color: var(--primary-dark);
+    background: rgba(148, 152, 255, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(148, 152, 255, 0.3);
     font-weight: 700;
     font-size: 0.85rem;
     padding: 0.45rem 1rem;
@@ -102,32 +105,47 @@ hr {
 
 .st-key-logout_btn button:hover {
     border-color: var(--primary) !important;
-    color: var(--primary-dark) !important;
-    box-shadow: 0 4px 12px rgba(148, 152, 255, 0.15) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 4px 12px rgba(148, 152, 255, 0.2) !important;
 }
 
 /* Hero Banner */
 .hero-card {
-    background: linear-gradient(135deg, var(--surface) 0%, var(--primary-light) 100%);
+    background: linear-gradient(
+        135deg,
+        #1B1C2B 35%,
+        #2D2F4D 90%
+    );
     border: 1px solid var(--border);
     border-radius: var(--radius-large);
     padding: 2.5rem 3rem;
     box-shadow: var(--shadow-soft);
-    margin-top: 0.75rem;
+    margin-top: 2rem;
     margin-bottom: 2.25rem;
 }
 
 .hero-text h1 {
+    display: inline-block;
     margin: 0 0 0.5rem 0;
-    font-size: 2.1rem;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    background: linear-gradient(
+        110deg,
+        #777CE8 5%,
+        #9498FF 45%,
+        #EBAF7E 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
 }
 
 .hero-text p {
     margin: 0;
     font-size: 1.05rem;
-    color: var(--text-secondary);
+    color: var(--text-tertiary);
 }
 
 /* Section Title */
@@ -153,6 +171,15 @@ hr {
     height: 240px;
     width: 100%;
     overflow: hidden;
+    background: #171826;
+}
+
+.card-img-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--surface) 2%, transparent 45%);
+    pointer-events: none;
 }
 
 .card-img-wrapper img {
@@ -170,25 +197,29 @@ hr {
     position: absolute;
     top: 1rem;
     left: 1rem;
-    padding: 0.35rem 0.9rem;
+    z-index: 2;
+    padding: 0.38rem 0.95rem;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 700;
-    backdrop-filter: blur(6px);
+    backdrop-filter: blur(8px);
 }
 
 .tag-primary {
-    background: rgba(233, 234, 255, 0.92);
-    color: var(--primary-dark);
+    background: rgba(23, 24, 38, 0.8);
+    color: var(--primary);
+    border: 1px solid rgba(148, 152, 255, 0.35);
 }
 
 .tag-secondary {
-    background: rgba(255, 240, 226, 0.92);
-    color: #B86B28;
+    background: rgba(23, 24, 38, 0.8);
+    color: var(--secondary);
+    border: 1px solid rgba(255, 198, 148, 0.35);
 }
 
 .card-body {
-    padding: 1.75rem 2rem 1.25rem 2rem;
+    padding: 1.5rem 2rem 1.15rem 2rem;
+    background: var(--surface);
 }
 
 .card-body h3 {
@@ -208,31 +239,33 @@ hr {
 /* Exercise Card Footer (Native Streamlit Button merged into Card) */
 .st-key-btn_strengthening,
 .st-key-btn_opposition {
-    margin-top: -1rem !important;
     background: var(--surface);
+    margin-top: -1rem !important;
     border: 1px solid var(--border);
     border-top: none;
     border-radius: 0 0 var(--radius-large) var(--radius-large);
-    padding: 0 2rem 2rem 2rem;
+    padding: 0.75rem 2rem 1.85rem 2rem;
     box-shadow: var(--shadow-soft);
 }
 
 .st-key-btn_strengthening button,
 .st-key-btn_opposition button {
-    background: var(--primary) !important;
-    color: #FFFFFF !important;
+    background: linear-gradient(135deg, var(--primary) 0%, #8387F5 100%) !important;
+    color: #13131D !important;
     border: none !important;
     border-radius: var(--radius-medium) !important;
     padding: 0.85rem 1.5rem !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     font-size: 0.95rem !important;
-    transition: background 0.2s ease !important;
+    box-shadow: 0 6px 20px rgba(148, 152, 255, 0.25) !important;
+    transition: all 0.2s ease !important;
 }
 
 .st-key-btn_strengthening button:hover,
 .st-key-btn_opposition button:hover {
-    background: var(--primary-dark) !important;
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%) !important;
     color: #FFFFFF !important;
+    box-shadow: 0 10px 25px rgba(148, 152, 255, 0.4) !important;
 }
 
 /* Info Card (Therapist Section) */
@@ -240,20 +273,52 @@ hr {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-medium);
-    padding: 1.5rem;
+    padding: 1.65rem 1.85rem;
     box-shadow: var(--shadow-soft);
+    height: 100%;
 }
 
 .info-card h4 {
-    margin: 0 0 0.5rem 0;
+    margin: 0 0 0.35rem 0;
     color: var(--text-primary);
+    font-weight: 700;
 }
 
 .info-card p {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--text-secondary);
-    line-height: 1.5;
+    line-height: 1.55;
+}
+
+/* Unassigned Therapist Form Styling */
+[data-testid="stForm"] {
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-top: none !important;
+    border-radius: 0 0 var(--radius-medium) var(--radius-medium) !important;
+    padding: 0 1.85rem 1.65rem 1.85rem !important;
+    margin-top: -1rem !important;
+}
+
+[data-testid="stForm"] input {
+    background-color: var(--background) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stForm"] button {
+    background: var(--surface-elevated) !important;
+    color: var(--primary) !important;
+    border: 1px solid rgba(148, 152, 255, 0.35) !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stForm"] button:hover {
+    background: var(--primary) !important;
+    color: #13131D !important;
 }
 
 /* =========================================
@@ -298,8 +363,8 @@ hr {
 }
 
 .role-pill {
-    background: var(--surface);
-    color: var(--primary-dark);
+    background: var(--surface-elevated);
+    color: var(--primary);
     font-size: 0.75rem;
     font-weight: 700;
     padding: 0.25rem 0.7rem;
@@ -321,7 +386,7 @@ hr {
     border: 1px solid var(--border);
     border-radius: var(--radius-medium);
     padding: 1rem 1.5rem;
-    box-shadow: 0 6px 20px rgba(45, 45, 85, 0.04);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 .summary-item {
@@ -345,7 +410,7 @@ hr {
 }
 
 .status-ok {
-    color: #16A34A;
+    color: #4ADE80;
 }
 
 .summary-divider {
@@ -364,14 +429,10 @@ hr {
     border-top: 1px solid var(--border);
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--text-tertiary);
 }
 
 /* Info Card Header with Icon */
-.info-card {
-    height: 100%;
-}
-
 .info-card-header {
     display: flex;
     align-items: center;
@@ -380,30 +441,36 @@ hr {
 }
 
 .info-icon {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     flex-shrink: 0;
 }
 
 .info-icon-primary {
-    background: var(--primary-light);
+    background: rgba(148, 152, 255, 0.14);
+    border: 1px solid rgba(148, 152, 255, 0.28);
 }
 
 .info-icon-secondary {
-    background: var(--secondary-light);
+    background: rgba(255, 198, 148, 0.14);
+    border: 1px solid rgba(255, 198, 148, 0.28);
 }
 
 .info-subtitle {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-muted);
-    margin-top: 0.1rem;
+    margin-top: 0.15rem;
+}
+
+.info-subtitle strong {
+    color: var(--primary);
 }
 
 @media (max-width: 900px) {

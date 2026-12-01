@@ -1,57 +1,57 @@
-import streamlit as st
-from pathlib import Path
 import sys
-from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
-from assets.model.landmarker import HandLandmarkerProcessor
-
+from pathlib import Path
 import cv2
-
-from assets.model.landmarker import HandLandmarkerProcessor
-from assets.model.gesture_recognizer import GestureRecognitionProcessor
-
-from auth.permissions import PATIENT, require_role
-
-# Role authentication
-user = require_role([PATIENT])
+import streamlit as st
+from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
 
 st.set_page_config(
     page_title="Hand Strengthening | ReMOTION",
     layout="wide",
 )
 
-
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from assets.model.gesture_recognizer import GestureRecognitionProcessor
+from assets.model.landmarker import HandLandmarkerProcessor
+from auth.permissions import PATIENT, require_role
 
-def load_css(file_name):
+# Role authentication
+user = require_role([PATIENT])
+
+
+def load_css(file_name: str):
     css_path = ROOT_DIR / "css" / file_name
     if css_path.exists():
         st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
+
+
 load_css("profile.css")
 load_css("exercise.css")
 
 
+# [ADDED 2] Restructured Hero Banner (Pill stacked above H1 + Right-side HUD Telemetry)
 st.html(
     """
     <div class="exercise-hero">
         <div class="exercise-hero-content">
-            <div>
-                <span class="module-pill">Full-Hand Flexion &amp; Extension</span>
+            <div class="hero-main">
+                <div class="hero-eyebrow">
+                    <span class="module-pill">✦ Full-Hand Flexion &amp; Extension</span>
+                </div>
                 <h1>Hand Strengthening Exercise</h1>
-                <p>Follow the 4-step open-and-close cycle in front of your camera to build finger grip endurance.</p>
+                <p>Follow the 4-step open-and-close cycle in front of your camera to build finger grip endurance and joint mobility.</p>
             </div>
         </div>
     </div>
     """
 )
 
-
 camera_col, guide_col = st.columns([7, 5], gap="large")
 
 with camera_col:
-   
+    # [ADDED 3] Enhanced Studio Header with HUD Tag
     st.html(
         """
         <div class="studio-header">
@@ -59,42 +59,28 @@ with camera_col:
                 <span class="live-indicator"></span>
                 <span>Live Hand-Landmark Camera Feed</span>
             </div>
-            <span class="studio-hint">Click <strong>START</strong> below to activate camera</span>
+            <span class="studio-hint">Click <strong>START</strong> below to activate</span>
         </div>
         """
     )
 
-    
-    
     class VideoProcessor(VideoProcessorBase):
-
         def __init__(self):
-
-            # Initialize both MediaPipe processors
             self.landmarker = HandLandmarkerProcessor()
             self.gesture_recognizer = GestureRecognitionProcessor()
 
         def recv(self, frame):
-
             img = frame.to_ndarray(format="bgr24")
 
             # 1. Detect hand landmarks and draw skeleton
-            annotated_frame, landmark_result = (
-                self.landmarker.process_frame(img)
-            )
+            annotated_frame, landmark_result = self.landmarker.process_frame(img)
 
             # 2. Recognize hand gesture
-            gesture_name, confidence = (
-                self.gesture_recognizer.recognize_frame(img)
-            )
+            gesture_name, confidence = self.gesture_recognizer.recognize_frame(img)
 
             # 3. Display gesture classification
             if gesture_name:
-
-                display_text = (
-                    f"{gesture_name} ({confidence:.2f})"
-                )
-
+                display_text = f"{gesture_name} ({confidence:.2f})"
             else:
                 display_text = "Gesture: Not Recognized"
 
@@ -105,39 +91,34 @@ with camera_col:
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.7,
                 (255, 255, 0),
-                2
+                2,
             )
 
-            return frame.from_ndarray(
-                annotated_frame,
-                format="bgr24"
-            )
+            return frame.from_ndarray(annotated_frame, format="bgr24")
 
         def __del__(self):
-
-            # Release MediaPipe resources
             if hasattr(self, "landmarker"):
                 self.landmarker.close()
-
             if hasattr(self, "gesture_recognizer"):
                 self.gesture_recognizer.close()
-
 
     webrtc_streamer(
         key="hand_tracking",
         video_processor_factory=VideoProcessor,
         media_stream_constraints={
-            "video": True,
+            "video": {
+                "width": {"ideal": 1280},
+                "height": {"ideal": 1280},
+            },
             "audio": False,
         },
         async_processing=True,
     )
 
-   
     st.html(
         """
         <div class="calibration-strip">
-            <div class="calib-item">📏 <strong>Distance:</strong> 50 - 60 cm from lens</div>
+            <div class="calib-item">📏 <strong>Distance:</strong> 50 – 60 cm from lens</div>
             <div class="calib-item">💡 <strong>Lighting:</strong> Bright, front-facing light</div>
             <div class="calib-item">🖐️ <strong>Position:</strong> Keep full palm inside frame</div>
         </div>
@@ -145,7 +126,6 @@ with camera_col:
     )
 
 with guide_col:
-   
     st.html(
         """
         <div class="guide-card">
@@ -191,7 +171,6 @@ with guide_col:
         """
     )
 
-    
     st.html(
         """
         <div class="info-card" style="margin-top: 1.25rem;">
