@@ -410,7 +410,7 @@ st.html(
 
 st.html(
     """
-    <footer class="home-footer">
+    <footer id="contact-us" class="home-footer">
 
         <div class="footer-brand">
             <span class="footer-symbol">R</span>
@@ -418,13 +418,32 @@ st.html(
         </div>
 
         <p>
-            Designed with purpose. Built for better movement.
+            Need help with your rehabilitation setup or referral code? Reach out to our care support team.
         </p>
 
+        <div class="footer-contact">
+            <span>📧 <a href="mailto:support@remotion-health.com">support@remotion-health.com</a></span>
+            <span>📞 +60 3-1234 5678</span>
+            <span>🕒 Mon – Fri, 9:00 AM – 6:00 PM</span>
+        </div>
+
         <span class="footer-year">
-            © ReMOTION
+            © 2026 ReMOTION • All Rights Reserved
         </span>
 
     </footer>
     """
 )
+
+if st.session_state.pop("scroll_to_contact", False):
+    st.components.v1.html(
+        """
+        <script>
+            const target = window.parent.document.getElementById("contact-us");
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth" });
+            }
+        </script>
+        """,
+        height=0,
+    )
