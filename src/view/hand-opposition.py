@@ -2,7 +2,7 @@ import streamlit as st
 from pathlib import Path
 import sys
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
-from src.model.landmarker import HandLandmarkerProcessor
+from assets.model.landmarker import HandLandmarkerProcessor
 
 st.set_page_config(
     page_title="Hand Opposition | ReMOTION",

@@ -68,5 +68,4 @@ pg = st.navigation(
     ],
     position="top",
 )
-
 pg.run()
