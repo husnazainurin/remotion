@@ -194,4 +194,4 @@ st.html(
 
 if st.button("Contact Us →", key="btn_faq_contact", use_container_width=True):
     st.session_state["scroll_to_contact"] = True
-    st.switch_page("view/home.py")  # Update path if home.py is in your root folder (e.g., "home.py")
+    st.switch_page("view/home.py")  

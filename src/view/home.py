@@ -422,7 +422,8 @@ st.html(
         </p>
 
         <div class="footer-contact">
-            <span>📧 <a href="mailto:support@remotion-health.com">support@remotion-health.com</a></span>
+            <span>📧 <a href="mailto:h.zainurin@student.iium.edu.my">h.zainurin@student.iium.edu.my</a></span>
+            <span>📧 <a href="mailto:norhanim.ahmad@student.iium.edu.my">norhanim.ahmad@student.iium.edu.my</a></span>
             <span>📞 +60 3-1234 5678</span>
             <span>🕒 Mon – Fri, 9:00 AM – 6:00 PM</span>
         </div>
