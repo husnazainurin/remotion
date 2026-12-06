@@ -61,29 +61,3 @@ def update_patient_referral_code(user_id, referral_code):
 
 
 
-# def register_patient(username, password, referral_code):
-#     '''Create new entry in the database from sign up form'''
-
-#     conn = init_connection()
-
-#     try:
-#         cursor = conn.cursor()
-
-#         cursor.execute(
-#             """
-#             INSERT INTO dbo.users (username, passkey, role_id)
-#             VALUES (?, ?, ?)
-#             """,
-#             (username, password, 2)
-#         )
-
-#         conn.commit()
-
-#     except Exception:
-#         conn.rollback()
-#         raise
-
-#     finally:
-#         cursor.close()
-
-

@@ -2,9 +2,10 @@ import streamlit as st
 
 
 # Role definitions
-ADMIN = 1
+THERAPIST = 1
 PATIENT = 2
-THERAPIST = 3
+ADMIN = 3
+
 
 
 def require_login():
