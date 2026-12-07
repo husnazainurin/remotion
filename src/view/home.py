@@ -1,7 +1,9 @@
 import base64
 from pathlib import Path
-
 import streamlit as st
+
+from view.chatbot import render_chatbot
+from css.css_loader import load_css
 
 
 # ============================================================
@@ -11,32 +13,16 @@ import streamlit as st
 # Keep this consistent with your existing project structure.
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 
-# Styling sheet for home
-CSS_PATH = ROOT_DIR / "css" / "home_style.css"
+
 
 # Image assets location
 IMAGE_DIR = ROOT_DIR / "assets" / "images"
 
-
 # ============================================================
-# LOAD CSS
-# ============================================================
+# Styling sheet for home
+HOME = ROOT_DIR / "css" / "home_style.css"
+load_css(HOME)
 
-def load_css(file_path: Path):
-    """Load an external CSS file into Streamlit."""
-
-    if file_path.exists():
-        css_content = file_path.read_text(encoding="utf-8")
-
-        st.markdown(
-            f"<style>{css_content}</style>",
-            unsafe_allow_html=True,
-        )
-    else:
-        st.warning(f"CSS file not found: {file_path}")
-
-
-load_css(CSS_PATH)
 
 
 # ============================================================
@@ -92,7 +78,6 @@ def render_image(image_path: Path, alt_text: str = ""):
             <span>IMAGE PLACEHOLDER</span>
         </div>
     """
-
 
 # ============================================================
 # BANNER SECTION
@@ -179,6 +164,7 @@ st.html(
     """
 )
 
+render_chatbot()
 
 # ============================================================
 # INTRODUCTION SECTION
