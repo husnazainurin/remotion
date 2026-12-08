@@ -1,0 +1,227 @@
+:root {
+    --primary: #9498FF;
+    --primary-dark: #777CE8;
+    --primary-light: #E9EAFF;
+
+    --secondary: #FFC694;
+    --secondary-light: #FFF0E2;
+
+    --background: #FAFAFC;
+    --surface: #FFFFFF;
+
+    --text-primary: #171722;
+    --text-secondary: #686875;
+    --text-muted: #9696A4;
+
+    --border: #EAEAF0;
+
+    --radius-large: 30px;
+    --radius-medium: 20px;
+
+    --shadow-soft:
+        0 15px 45px rgba(45, 45, 85, 0.07);
+}
+
+
+/* Floating chatbot launcher */
+.st-key-remotion_chatbot_launcher {
+    position: fixed !important;
+    bottom: 25px !important;
+    right: 25px !important;
+    z-index: 999999 !important;
+    width: auto !important;
+}
+
+.st-key-remotion_chatbot_launcher button {
+    width: 60px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    border-radius: 50% !important;
+    background-color: #9498ff !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+    font-size: 25px !important;
+    padding: 0 !important;
+}
+
+.st-key-remotion_chatbot_launcher button:hover {
+    background-color: #7c80ed !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+/* Chatbot window */
+.st-key-remotion_chatbot_panel {
+    display: flex;
+    position: fixed !important;
+    bottom: 25px !important;
+    right: 25px !important;
+    z-index: 999999 !important;
+    width: 370px !important;
+    max-width: calc(100vw - 30px) !important;
+    max-height: min(620px, 85vh) !important;
+    overflow-y: auto !important;
+    background-color: #ffffff !important;
+    padding: 16px !important;
+    border: 1px solid #e5e5e5 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+
+/* Chat messages */
+.st-key-remotion_chatbot_panel [data-testid="stChatMessage"] {
+    padding: 10px !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    background-color: var(--primary-dark) !important;
+    color: #ffffff;
+    flex-direction: row-reverse;
+    text-align: right;
+    height: fit-content !important;
+    width: fit-content !important;
+    margin-left: auto !important;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+    background-color: var(--text-primary) !important;
+    color: var(--text-primary) !important;
+    align-items: end;
+    text-align: left;
+    height: fit-content !important;
+    width: fit-content !important;
+    margin-right: 20% !important;
+}
+
+[data-testid="stChatMessageAvatarUser"],
+[data-testid="stChatMessageAvatarAssistant"],
+[data-testid="stChatMessageAvatarCustom"] {
+    display: none !important;
+}
+
+/* Text inside chatbot (buttons are excluded so their colours win) */
+.st-key-remotion_chatbot_panel :is(label, h1, h2, h3, span):not(button *) {
+    color: #222222 !important;
+}
+
+/* Input field */
+.st-key-remotion_chatbot_panel input {
+    background-color: #ffffff !important;
+    color: #222222 !important;
+}
+
+/* Buttons inside panel */
+.st-key-remotion_chatbot_panel button {
+    border-radius: 10px !important;
+}
+
+/* Close (X) button: target the <button>, and its inner text */
+.st-key-remotion_chatbot_panel .st-key-close_remotion_chatbot button {
+    background-color: #FFC694 !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(119, 124, 232, 0.25) !important;
+}
+
+.st-key-window_bar {
+    align-items: end;
+}
+
+.st-key-floating_island {
+    align-self: center !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 55% !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    border-radius: 20px !important;
+    background-color: var(--secondary) !important;
+    padding: 0 16px !important;
+    box-shadow: 0 12px 25px rgba(119, 124, 232, 0.35) !important;
+}
+
+.st-key-floating_island div {
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.st-key-floating_island p {
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+}
+
+/* Make Streamlit's internal wrappers inside floating_island fill and center */
+.st-key-floating_island>div,
+.st-key-floating_island [data-testid="stElementContainer"],
+.st-key-floating_island [data-testid="stMarkdownContainer"] {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.st-key-remotion_chatbot_panel .st-key-close_remotion_chatbot button:hover {
+    background-color: #FFF0E2 !important;
+}
+
+.st-key-remotion_chatbot_panel .st-key-close_remotion_chatbot button *,
+.st-key-remotion_chatbot_panel .st-key-close_remotion_chatbot button:hover * {
+    color: #d32f2f !important;
+}
+
+/* Send button (form submit) */
+.st-key-remotion_chatbot_panel [data-testid="stFormSubmitButton"] button {
+    background-color: #9498ff !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(119, 124, 232, 0.25) !important;
+}
+
+.st-key-remotion_chatbot_panel [data-testid="stFormSubmitButton"] button:hover {
+    background-color: #7c80ed !important;
+}
+
+.st-key-remotion_chatbot_panel [data-testid="stFormSubmitButton"] button *,
+.st-key-remotion_chatbot_panel [data-testid="stFormSubmitButton"] button:hover * {
+    color: #ffffff !important;
+}
+
+/* Launcher icon text */
+.st-key-remotion_chatbot_launcher button * {
+    color: #ffffff !important;
+}
+
+/* Form border/background inside the panel */
+.st-key-remotion_chatbot_panel [data-testid="stForm"] {
+    background-color: #ffffff !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+
+/* Smaller screens */
+@media (max-width: 480px) {
+    .st-key-remotion_chatbot_panel {
+        right: 10px !important;
+        bottom: 10px !important;
+        width: calc(100vw - 20px) !important;
+        max-height: 80vh !important;
+    }
+
+    .st-key-remotion_chatbot_launcher {
+        right: 15px !important;
+        bottom: 15px !important;
+    }
+}
