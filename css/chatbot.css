@@ -81,6 +81,7 @@
     color: #ffffff;
     flex-direction: row-reverse;
     text-align: right;
+    height: fit-content !important;
     width: fit-content !important;
     margin-left: auto !important;
 }
@@ -90,6 +91,7 @@
     color: var(--text-primary) !important;
     align-items: end;
     text-align: left;
+    height: fit-content !important;
     width: fit-content !important;
     margin-right: 20% !important;
 }
