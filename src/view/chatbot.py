@@ -111,17 +111,18 @@ def render_chatbot():
         # Show chatbot window
         with st.container(key="remotion_chatbot_panel"):
 
-            # Chatbot header
-            col1, col2 = st.columns([5, 1])
-
-            with col1:
-                st.markdown("### 🤖 ReMOTION Assistant")
-                st.caption("Here to help you with ReMOTION")
-
-            with col2:
-                if st.button("✕", key="close_remotion_chatbot"):
+            with st.container(key = 'window_bar'):
+                # Window bar
+                if st.button(":material/close:", key="close_remotion_chatbot"):
                     st.session_state.remotion_chat_open = False
                     st.rerun()
+
+
+            with st.container(key = 'floating_island'):
+                st.write(
+                    '<div style="text-align: center;">✦ AI Assistant</div>',
+                    unsafe_allow_html=True,
+                )
 
 
             st.divider()
@@ -131,10 +132,10 @@ def render_chatbot():
 
             if not st.session_state.remotion_chat_history:
 
-                st.markdown(
-                    "Hello! 👋 I'm your ReMOTION Assistant. "
-                    "How can I help you today?"
-                )
+                st.session_state.remotion_chat_history.append({
+                    "role": "assistant",
+                    "content": "Hello! 👋 I'm your ReMOTION Assistant. How can I help you today?"
+                    })
 
 
             # Display conversation history
@@ -143,7 +144,7 @@ def render_chatbot():
 
                 role = (
                     "assistant"
-                    if message["role"] == "model"
+                    if message["role"] == "assistant"
                     else "user"
                 )
 
@@ -152,26 +153,23 @@ def render_chatbot():
                     st.markdown(message["content"])
 
 
-            st.divider()
-
-
             # Message input
 
-            with st.form(
-                "remotion_chat_form",
-                clear_on_submit=True
-            ):
+            with st.form("remotion_chat_form",clear_on_submit=True):
 
-                prompt = st.text_input(
-                    "Message",
-                    placeholder="Ask me anything...",
-                    label_visibility="collapsed"
-                )
+                input_message, send_button = st.columns([5,1])
 
-                submitted = st.form_submit_button(
-                    "Send",
-                    use_container_width=True
-                )
+                with input_message:
+                    prompt = st.text_input(
+                        "Message",
+                        placeholder="Ask me anything...",
+                        label_visibility="collapsed"
+                    )
+                with send_button:
+                    submitted = st.form_submit_button(
+                        icon = ':material/arrow_forward:',
+                        use_container_width=True
+                    )
 
 
             if submitted and prompt.strip():
@@ -190,14 +188,14 @@ def render_chatbot():
                         )
 
                     st.session_state.remotion_chat_history.append({
-                        "role": "model",
+                        "role": "assistant",
                         "content": response
                     })
 
                 except Exception as e:
 
                     st.session_state.remotion_chat_history.append({
-                        "role": "model",
+                        "role": "assistant",
                         "content": (
                             "Sorry, I'm unable to respond right now. "
                             "Please try again later."
