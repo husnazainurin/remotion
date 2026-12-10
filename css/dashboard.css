@@ -1,420 +1,44 @@
-/* =========================================================
-   ReMOTION — Therapist Dashboard
-   Palette: lavender #9498ff, peach #ffc694
-   ========================================================= */
-
 :root {
-    --rm-primary: #9498ff;
-    --rm-primary-dark: #777ce8;
-    --rm-peach: #ffc694;
-    --rm-ink: #292b3a;
-    --rm-muted: #85879a;
-    --rm-border: #ececf4;
-    --rm-surface: #ffffff;
-    --rm-soft: #f7f7ff;
-}
+    --primary: #9498FF;
+    --primary-dark: #777CE8;
+    --primary-light: #E9EAFF;
 
-/* Main page spacing */
-.block-container {
-    max-width: 1440px;
-    padding-top: 4rem;
-    padding-bottom: 4rem;
-    background-color: #ffffff;
-}
+    --secondary: #FFC694;
+    --secondary-light: #FFF0E2;
 
-.dashboard-shell {
-    margin-bottom: 0.7rem;
-}
+    --background: #13131D;
+    --surface: #1E1F2E;
+    --surface-elevated: #26283B;
 
-.dashboard-divider {
-    height: 1px;
-    width: 100%;
-    background: linear-gradient(
-        90deg,
-        rgba(148, 152, 255, 0.35),
-        rgba(255, 198, 148, 0.35),
-        rgba(148, 152, 255, 0.08)
-    );
-    margin: 0.9rem 0 1.8rem 0;
-}
+    --text-primary: #F8F8FC;
+    --text-secondary: #13131D;
+    --text-tertiary: #D6D8E8;
+    --text-muted: #8E90A6;
 
-/* Top navigation buttons */
-.dashboard-shell [data-testid="stButton"] button {
-    min-height: 45px;
-    border-radius: 20px;
-    font-weight: 650;
-    border: 1px solid #e8e8f3;
-    transition: all 160ms ease;
-}
+    --border: rgba(255, 255, 255, 0.1);
 
-.dashboard-shell [data-testid="stButton"] button[kind="primary"] {
-    color: #ffffff;
-    border: 1px solid transparent;
-    background: linear-gradient(110deg, #777ce8 5%, #9498ff 58%, #e9ad80 120%);
-    box-shadow: 0 5px 14px rgba(126, 130, 231, 0.20);
-}
+    --radius-large: 26px;
+    --radius-medium: 18px;
 
-.dashboard-shell [data-testid="stButton"] button[kind="secondary"] {
-    color: #686b83;
-    background: #ffffff;
-}
-
-.dashboard-shell [data-testid="stButton"] button:hover {
-    border-color: var(--rm-primary);
-    transform: translateY(-1px);
-}
-
-/* Page heading */
-.eyebrow {
-    color: #8588d9;
-    font-size: 0.70rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    margin-bottom: 0.35rem;
-}
-
-.page-heading {
-    color: var(--rm-ink);
-    font-size: clamp(1.8rem, 3vw, 2.35rem);
-    font-weight: 760;
-    letter-spacing: -0.045em;
-    line-height: 1.15;
-    margin-bottom: 0.35rem;
-}
-
-.page-intro {
-    color: var(--rm-muted);
-    font-size: 0.96rem;
-    margin-bottom: 1.5rem;
-}
-
-.hero-card{
-    color: var(--rm-ink);
-    background: linear-gradient(135deg, var(--surface) 0%, var(--primary-light) 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-large);
-    box-shadow: var(--shadow-soft);
-    margin-top: 0.75rem;
-    margin-bottom: 2.25rem;
-}
-
-/* Section headings */
-.section-heading {
-    margin-bottom: 0.85rem;
-}
-
-.section-title {
-    color: var(--rm-ink);
-    font-size: 1.08rem;
-    font-weight: 730;
-    letter-spacing: -0.02em;
-}
-
-.section-description {
-    color: var(--rm-muted);
-    font-size: 0.82rem;
-    margin-top: 0.18rem;
-}
-
-.section-spacer {
-    height: 1.25rem;
+    --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.35);
 }
 
 /* KPI cards */
-.metric-card {
-    height: 132px;
-    box-sizing: border-box;
-    padding: 1rem 1.05rem;
-    border: 1px solid var(--rm-border);
-    border-radius: 16px;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(255, 198, 148, 0.15), transparent 42%),
-        linear-gradient(145deg, #ffffff 0%, #fbfbff 100%);
-    box-shadow: 0 5px 18px rgba(47, 49, 83, 0.035);
+.KPI-card {
+    background-color: #ffffff;
+    border-radius: var(--radius-medium);
+    padding: 0.5rem 1.5rem;
+    box-shadow: var(--shadow-soft);
+    margin-top: 2rem;
+    margin-bottom: 2.25rem;
 }
 
-.metric-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+.KPI-text{
+    color: #000000;
+    font-size: xx-large;
 }
 
-.metric-label {
-    color: #77798d;
-    font-size: 0.78rem;
-    font-weight: 620;
-}
-
-.metric-icon {
-    width: 30px;
-    height: 30px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    color: #777ce8;
-    background: rgba(148, 152, 255, 0.13);
-    font-size: 1rem;
-}
-
-.metric-value {
-    color: var(--rm-ink);
-    font-size: 1.85rem;
-    line-height: 1.2;
-    font-weight: 780;
-    letter-spacing: -0.045em;
-    margin-top: 0.45rem;
-}
-
-.metric-detail {
-    color: #999bad;
-    font-size: 0.72rem;
-    margin-top: 0.22rem;
-}
-
-/* Chart containers */
-[data-testid="stAreaChart"],
-[data-testid="stLineChart"],
-[data-testid="stBarChart"] {
-    border: 1px solid #eeeeF5;
-    border-radius: 15px;
-    background: #ffffff;
-    padding: 0.5rem 0.55rem 0.2rem 0.25rem;
-}
-
-/* Patient list */
-.patient-list-header {
-    display: grid;
-    grid-template-columns: 2.3fr 1fr 1.2fr 1.2fr;
-    gap: 0.8rem;
-    padding: 0.65rem 1rem;
-    margin-bottom: 0.35rem;
-    color: #999bad;
-    font-size: 0.69rem;
-    font-weight: 750;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-.patient-row {
-    border: 1px solid var(--rm-border);
-    background: #ffffff;
-    border-radius: 13px;
-    padding: 0.85rem 1rem;
-    margin-bottom: 0.55rem;
-    box-shadow: 0 3px 12px rgba(47, 49, 83, 0.025);
-}
-
-.patient-name {
-    color: var(--rm-ink);
-    font-size: 0.91rem;
-    font-weight: 700;
-}
-
-.patient-subtitle {
-    color: #9a9bad;
-    font-size: 0.71rem;
-    margin-top: 0.13rem;
-}
-
-.row-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-}
-
-.row-stat span {
-    color: #a0a1b0;
-    font-size: 0.68rem;
-}
-
-.row-stat strong {
-    color: #44465d;
-    font-size: 0.91rem;
-    font-weight: 720;
-}
-
-.row-stat .date-value {
-    font-size: 0.78rem;
-}
-
-/* Individual report: patient directory */
-.directory-count {
-    color: #9a9bad;
-    font-size: 0.73rem;
-    margin: 0.3rem 0 0.65rem;
-}
-
-[data-testid="stTextInput"] input {
-    border-radius: 11px;
-    border-color: #e8e8f1;
-    background: #ffffff;
-}
-
-[data-testid="stTextInput"] input:focus {
-    border-color: var(--rm-primary);
-    box-shadow: 0 0 0 1px var(--rm-primary);
-}
-
-[data-testid="stButton"] button {
-    border-radius: 10px;
-    font-weight: 620;
-}
-
-[data-testid="stButton"] button[kind="primary"] {
-    background: linear-gradient(110deg, #777ce8 5%, #9498ff 58%, #e9ad80 120%);
-    border: 1px solid transparent;
-    color: #ffffff;
-}
-
-[data-testid="stButton"] button[kind="secondary"] {
-    background: #ffffff;
-    border: 1px solid #ececf4;
-    color: #55576d;
-}
-
-[data-testid="stButton"] button[kind="secondary"]:hover {
-    border-color: var(--rm-primary);
-    color: #777ce8;
-}
-
-/* Patient report header */
-.report-profile {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 1rem 1.1rem;
-    margin-bottom: 1rem;
-    border: 1px solid #ececf4;
-    border-radius: 16px;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(255, 198, 148, 0.22), transparent 43%),
-        linear-gradient(110deg, #fafaff, #ffffff);
-}
-
-.profile-avatar {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 15px;
-    color: #ffffff;
-    font-size: 1.2rem;
-    font-weight: 750;
-    background: linear-gradient(135deg, #777ce8, #a6a9ff 70%, #ffc694);
-}
-
-.report-patient-name {
-    color: var(--rm-ink);
-    font-size: 1.15rem;
-    font-weight: 750;
-}
-
-.report-patient-meta {
-    color: #9698a9;
-    font-size: 0.75rem;
-    margin-top: 0.2rem;
-}
-
-/* Latest exercise count cards */
-.exercise-stat {
-    min-height: 88px;
-    padding: 0.8rem 0.65rem;
-    text-align: center;
-    border: 1px solid var(--rm-border);
-    border-radius: 13px;
-    background: #ffffff;
-}
-
-.exercise-stat-label {
-    color: #8f91a3;
-    font-size: 0.70rem;
-    font-weight: 650;
-}
-
-.exercise-stat-value {
-    color: #44465d;
-    font-size: 1.35rem;
-    font-weight: 760;
-    margin-top: 0.3rem;
-}
-
-/* Notes and empty states */
-.notes-card {
-    padding: 0.95rem 1.05rem;
-    border: 1px solid #eeeef6;
-    border-left: 3px solid #9498ff;
-    border-radius: 11px;
-    background: #fbfbff;
-    color: #686a7e;
-    font-size: 0.86rem;
-    line-height: 1.55;
-}
-
-.empty-state {
-    padding: 1.5rem;
-    border: 1px dashed #dedfee;
-    border-radius: 13px;
-    background: #fcfcff;
-    color: #9698a9;
-    text-align: center;
-    font-size: 0.86rem;
-}
-
-.empty-state.compact {
-    padding: 0.8rem;
-    font-size: 0.76rem;
-}
-
-/* Dataframe */
-[data-testid="stDataFrame"] {
-    border: 1px solid #eeeeF5;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-/* Responsive adjustments */
-@media (max-width: 850px) {
-    .block-container {
-        padding-left: 1.1rem;
-        padding-right: 1.1rem;
-    }
-
-    .metric-card {
-        height: 122px;
-        padding: 0.85rem;
-    }
-
-    .metric-value {
-        font-size: 1.55rem;
-    }
-
-    .patient-list-header {
-        display: none;
-    }
-}
-
-@media (max-width: 560px) {
-    .page-heading {
-        font-size: 1.7rem;
-    }
-
-    .metric-card {
-        height: 115px;
-    }
-
-    .metric-label {
-        font-size: 0.7rem;
-    }
-
-    .metric-detail {
-        font-size: 0.65rem;
-    }
-
-    .patient-row {
-        padding: 0.75rem;
-    }
+.KPI-caption{
+    color  : var(--text-muted);
+    font-size: medium;
 }

@@ -1,0 +1,114 @@
+:root {
+    --primary: #9498FF;
+    --primary-dark: #777CE8;
+    --primary-light: #E9EAFF;
+
+    --secondary: #FFC694;
+    --secondary-light: #FFF0E2;
+
+    --background: #13131D;
+    --surface: #1E1F2E;
+    --surface-elevated: #26283B;
+
+    --text-primary: #F8F8FC;
+    --text-secondary: #B4B6C8;
+    --text-tertiary: #D6D8E8;
+    --text-muted: #8E90A6;
+
+    --border: rgba(255, 255, 255, 0.1);
+
+    --radius-large: 26px;
+    --radius-medium: 18px;
+
+    --shadow-soft: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+/* App and Main Container*/
+.stApp {
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.block-container {
+    max-width: 1440px;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    background-color: #13131D;
+}
+
+
+.block-container {
+    max-width: 1240px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+
+
+/* Profile Cards */
+.hero-card {
+    background: linear-gradient(135deg,
+            #1B1C2B 35%,
+            #2D2F4D 90%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    padding: 2.5rem 3rem;
+    box-shadow: var(--shadow-soft);
+    margin-top: 2rem;
+    margin-bottom: 2.25rem;
+}
+
+.hero-text h1 {
+    display: inline-block;
+    margin: 0 0 0.5rem 0;
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    background: linear-gradient(110deg,
+            #777CE8 5%,
+            #9498FF 45%,
+            #EBAF7E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+.hero-text p {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text-tertiary);
+}
+
+/* Buttons */
+
+.stButton button[kind="primary"] {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);
+    color: #FFFFFF;
+    width: fit-content;
+    border: none;
+    box-shadow: 0 10px 25px rgba(148, 152, 255, 0.4);
+    border-radius: var(--radius-medium);
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    
+}
+
+.stButton button[kind="secondary"] {
+    background: linear-gradient(135deg, var(--primary) 0%, #8387F5 100%);
+    color: #13131D;
+    border: none;
+    width: fit-content;
+    border-radius: var(--radius-medium);
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 20px rgba(148, 152, 255, 0.25);
+    transition: all 0.2s ease;
+}
+
