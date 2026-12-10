@@ -9,7 +9,7 @@ from mediapipe.tasks.python import vision
 
 
 #initialized hand landmark 
-base_option = python.BaseOptions(model_asset_path=r"C:\Users\fanor\OneDrive\Desktop\REMOTION SHYTTTT\remotion\assets\model\hand_landmarker.task")
+base_option = python.BaseOptions(model_asset_path=r"C:\Users\fanor\OneDrive\Desktop\REMOTION SHYTTTT\remotion\assets\model\mediapipe\hand_landmarker.task")
 
 options = vision.HandLandmarkerOptions (
     base_options = base_option,
@@ -44,7 +44,7 @@ def normalize_landmarks(landmarks, use_3d=True):
 dataset_path = r"C:\Users\fanor\OneDrive\Desktop\REMOTION SHYTTTT\remotion\dev\hand-opposition-dataset"
 classes = sorted(os.listdir(dataset_path))
 
-with open(r"C:\Users\fanor\OneDrive\Desktop\REMOTION SHYTTTT\remotion\assets\model\gestures_landmarks.csv", "w", newline="") as f:
+with open(r"C:\Users\fanor\OneDrive\Desktop\REMOTION SHYTTTT\remotion\assets\dataset\gestures_landmarks.csv", "w", newline="") as f:
     writer = csv.writer(f)
 
     for label_idx, class_name in enumerate(classes):
