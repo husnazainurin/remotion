@@ -1,8 +1,13 @@
 import streamlit as st
 from pathlib import Path
 import sys
+import cv2
+import numpy as np
+import joblib
+
 from streamlit_webrtc import webrtc_streamer, VideoProcessorBase
 from assets.model.landmarker import HandLandmarkerProcessor
+from assets.model.opposition_recognizer import OppositionGestureProcessor
 
 st.set_page_config(
     page_title="Hand Opposition | ReMOTION",
@@ -50,14 +55,44 @@ with camera_col:
         """
     )
 
-    
+    @st.cache_resource
+    def get_processor():
+        landmarker = HandLandmarkerProcessor()
+        classifier = OppositionGestureProcessor(confidence_threshold=0.85)
+        return landmarker, classifier
+  
     class VideoProcessor(VideoProcessorBase):
         def __init__(self):
-            self.processor = HandLandmarkerProcessor()
+            self.landmarker, self.classifier = get_processor()
 
         def recv(self, frame):
             img = frame.to_ndarray(format="bgr24")
-            annotated_frame, result = self.processor.process_frame(img)
+            annotated_frame, result = self.landmarker.process_frame(img)
+
+            display_text = " "
+            text_color = (0, 0, 255)  # Red for no hand detected
+
+            if result and result.hand_landmarks:
+                gesture_name, confidence = self.classifier.predict(result.hand_landmarks[0])
+                if gesture_name == "Uncertain":
+                    display_text = f"Uncertain ({confidence * 100:.1f}%)"
+                    text_color = (0, 165, 255)
+                elif gesture_name:
+                    display_text = f"{gesture_name} ({confidence * 100:.1f}%)"
+                    text_color = (0, 255, 0)
+
+            if display_text:
+                cv2.putText(
+                    annotated_frame,
+                    display_text,
+                    (20, 80),  # Placed below landmarker.py's (20, 40) status text
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.9,
+                    text_color,
+                    2,
+                    cv2.LINE_AA,
+                )
+            
             return frame.from_ndarray(annotated_frame, format="bgr24")
 
     webrtc_streamer(

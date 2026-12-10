@@ -243,4 +243,5 @@ __pycache__/
 .DS_Store
 
 # Dev files used for testing (will be deleted right after)
+dev/
 dev.*
