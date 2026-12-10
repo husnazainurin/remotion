@@ -49,8 +49,24 @@ st.html(
 )
 
 camera_col, guide_col = st.columns([7, 5], gap="large")
+video_path = ROOT_DIR / "assets" / "videos" / "hand_strengthening.mp4"
 
 with camera_col:
+
+
+    st.html(
+        """
+        <div class="studio-header">
+            <div class="studio-title">
+                <span>Tutorial Video</span>
+            </div>
+            <span class="studio-hint">Please watch the tutorial to understand the correct hand movements and exercise technique.</span>
+        </div>
+        """
+    )
+    st.video(video_path)
+
+
     # [ADDED 3] Enhanced Studio Header with HUD Tag
     st.html(
         """
