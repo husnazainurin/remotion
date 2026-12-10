@@ -58,7 +58,7 @@ with camera_col:
     @st.cache_resource
     def get_processor():
         landmarker = HandLandmarkerProcessor()
-        classifier = OppositionGestureProcessor(confidence_threshold=0.85)
+        classifier = OppositionGestureProcessor(confidence_threshold=0.99)
         return landmarker, classifier
   
     class VideoProcessor(VideoProcessorBase):
