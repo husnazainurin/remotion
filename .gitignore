@@ -219,7 +219,6 @@ __marimo__/
 
 # Data & Large Files (GitHub 100MB limit)
 data/
-*.csv
 *.parquet
 *.xlsx
 *.db
@@ -227,7 +226,6 @@ data/
 # ML Model Artifacts & Weights
 models/
 artifacts/
-*.pkl
 *.joblib
 *.pt
 *.onnx
