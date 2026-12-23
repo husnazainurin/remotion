@@ -19,12 +19,10 @@ st.set_page_config(
     layout="wide",
 )
 
-
-
-# from auth.permissions import PATIENT, require_role
+from src.services.permissions import PATIENT, require_role
 
 # Role authentication
-# user = require_role([PATIENT])
+user = require_role([PATIENT])
 
 
 def load_css(file_name: str):
@@ -77,10 +75,12 @@ with camera_col:
     # HAND GESTURE RECOGNITION MODULE
     if "flexion_count" not in st.session_state:
         st.session_state["flexion_count"] = 0
+    if "avg_rom" not in st.session_state:
+            st.session_state["avg_rom"] = 0.0
 
     count_placeholder = st.empty()
 
-    def render_count_header(count: int):
+    def render_count_header(count: int, rom:float):
         count_placeholder.html(
             f"""
             <div class="studio-header" style="flex-wrap: wrap;">
@@ -91,12 +91,13 @@ with camera_col:
                 <span class="studio-hint">Click <strong>START</strong> below to activate</span>
                 <div class="studio-title" style="flex-basis: 100%; width: 100%; margin-top: 0.5rem;">
                     <p style="margin: 0;">Flexion Count: {count}</p>
+                    <p style="margin: 0;">Avg ROM This Session: {rom:.2f}</p>
                 </div>
             </div>
             """
         )
 
-    render_count_header(st.session_state["flexion_count"])
+    render_count_header(st.session_state["flexion_count"], st.session_state['avg_rom'])
 
     ctx = webrtc_streamer(
         key="hand_tracking",
@@ -114,9 +115,11 @@ with camera_col:
     # Live-update flexion count while the stream is active
     while ctx.state.playing:
         if ctx.video_processor:
-            current_count = ctx.video_processor.get_count()
+            current_count = ctx.video_processor.get_values()['count']
+            current_rom = ctx.video_processor.get_values()['rom']
             st.session_state["flexion_count"] = current_count
-            render_count_header(current_count)
+            st.session_state["avg_rom"] = current_rom
+            render_count_header(current_count, current_rom)
         time.sleep(0.25)
 
         

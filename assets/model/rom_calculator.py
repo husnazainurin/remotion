@@ -14,7 +14,6 @@ class ROMCalculator:
     """
 
     # MediaPipe 21-landmark joint triplets: (proximal, joint_vertex, distal)
-    # Using Hou et al. (2024) style finger joints: MCP, PIP, DIP (plus Thumb MCP/IP)
     JOINT_DEFINITIONS = {
         # Thumb
         "thumb_MCP": (1, 2, 3),
@@ -49,15 +48,11 @@ class ROMCalculator:
         self.use_percentile = use_percentile
         self.reset()
 
-    def reset(self):
-        """Reset all stored session measurements."""
-        self.smoothed_angles = {}
-        self.session_angles = {joint: [] for joint in self.JOINT_DEFINITIONS}
-
     @staticmethod
     def _to_vec(landmark) -> np.ndarray:
+        '''Format MediaPipe landmark'''
         return np.array([landmark.x, landmark.y, landmark.z], dtype=np.float64)
-
+    
     @classmethod
     def calculate_joint_angle(cls, proximal, joint, distal) -> float:
         """
@@ -86,77 +81,3 @@ class ROMCalculator:
         theta_rad = np.arccos(cos_theta)
 
         return float(np.degrees(theta_rad))
-
-    def update(self, hand_landmarks) -> dict:
-        """
-        Process one frame of MediaPipe hand landmarks (21 landmarks).
-
-        Returns:
-            current_angles: dict mapping joint name -> smoothed flexion angle (deg)
-        """
-        current_angles = {}
-
-        for joint_name, (i_prox, i_joint, i_dist) in self.JOINT_DEFINITIONS.items():
-            raw_angle = self.calculate_joint_angle(
-                hand_landmarks[i_prox],
-                hand_landmarks[i_joint],
-                hand_landmarks[i_dist],
-            )
-
-            # Exponential moving average to reduce landmark jitter
-            if joint_name not in self.smoothed_angles:
-                smoothed = raw_angle
-            else:
-                alpha = self.smoothing_alpha
-                smoothed = alpha * raw_angle + (1.0 - alpha) * self.smoothed_angles[joint_name]
-
-            self.smoothed_angles[joint_name] = smoothed
-            self.session_angles[joint_name].append(smoothed)
-            current_angles[joint_name] = smoothed
-
-        return current_angles
-
-    def get_session_summary(self) -> dict:
-        """
-        Calculate theta_flex, theta_ext, and ROM = theta_flex - theta_ext
-        for every tracked joint across the session.
-
-        Returns:
-            dict mapping joint name -> {
-                "theta_ext": float,
-                "theta_flex": float,
-                "rom": float,
-                "mean": float,
-            }
-        """
-        summary = {}
-
-        for joint_name, angles in self.session_angles.items():
-            if not angles:
-                summary[joint_name] = {
-                    "theta_ext": 0.0,
-                    "theta_flex": 0.0,
-                    "rom": 0.0,
-                    "mean": 0.0,
-                }
-                continue
-
-            arr = np.array(angles, dtype=np.float64)
-
-            if self.use_percentile and len(arr) >= 20:
-                theta_ext = float(np.percentile(arr, 5))
-                theta_flex = float(np.percentile(arr, 95))
-            else:
-                theta_ext = float(np.min(arr))
-                theta_flex = float(np.max(arr))
-
-            rom = max(0.0, theta_flex - theta_ext)
-
-            summary[joint_name] = {
-                "theta_ext": round(theta_ext, 1),
-                "theta_flex": round(theta_flex, 1),
-                "rom": round(rom, 1),
-                "mean": round(float(np.mean(arr)), 1),
-            }
-
-        return summary
