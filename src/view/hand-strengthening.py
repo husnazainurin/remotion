@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
-import cv2
 import streamlit as st
-from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
+from streamlit_webrtc import webrtc_streamer
+from src.services.video_processor import FlexionVideoProcessor
 
 st.set_page_config(
     page_title="Hand Strengthening | ReMOTION",
@@ -13,12 +13,11 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from assets.model.gesture_recognizer import GestureRecognitionProcessor
-from assets.model.landmarker import HandLandmarkerProcessor
-from auth.permissions import PATIENT, require_role
+
+# from auth.permissions import PATIENT, require_role
 
 # Role authentication
-user = require_role([PATIENT])
+# user = require_role([PATIENT])
 
 
 def load_css(file_name: str):
@@ -29,9 +28,10 @@ def load_css(file_name: str):
 
 load_css("profile.css")
 load_css("exercise.css")
+load_css("theme.css")
 
 
-# [ADDED 2] Restructured Hero Banner (Pill stacked above H1 + Right-side HUD Telemetry)
+# Hero Banner
 st.html(
     """
     <div class="exercise-hero">
@@ -48,11 +48,11 @@ st.html(
     """
 )
 
+# TUTORIAL VIDEO
 camera_col, guide_col = st.columns([7, 5], gap="large")
 video_path = ROOT_DIR / "assets" / "videos" / "hand_strengthening.mp4"
 
 with camera_col:
-
 
     st.html(
         """
@@ -67,7 +67,10 @@ with camera_col:
     st.video(video_path)
 
 
-    # [ADDED 3] Enhanced Studio Header with HUD Tag
+    # HAND GESTURE RECOGNITION MODULE
+
+    st.session_state.count = 0
+
     st.html(
         """
         <div class="studio-header">
@@ -80,47 +83,11 @@ with camera_col:
         """
     )
 
-    class VideoProcessor(VideoProcessorBase):
-        def __init__(self):
-            self.landmarker = HandLandmarkerProcessor()
-            self.gesture_recognizer = GestureRecognitionProcessor()
 
-        def recv(self, frame):
-            img = frame.to_ndarray(format="bgr24")
 
-            # 1. Detect hand landmarks and draw skeleton
-            annotated_frame, landmark_result = self.landmarker.process_frame(img)
-
-            # 2. Recognize hand gesture
-            gesture_name, confidence = self.gesture_recognizer.recognize_frame(img)
-
-            # 3. Display gesture classification
-            if gesture_name:
-                display_text = f"{gesture_name} ({confidence:.2f})"
-            else:
-                display_text = "Gesture: Not Recognized"
-
-            cv2.putText(
-                annotated_frame,
-                display_text,
-                (20, 80),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.7,
-                (255, 255, 0),
-                2,
-            )
-
-            return frame.from_ndarray(annotated_frame, format="bgr24")
-
-        def __del__(self):
-            if hasattr(self, "landmarker"):
-                self.landmarker.close()
-            if hasattr(self, "gesture_recognizer"):
-                self.gesture_recognizer.close()
-
-    webrtc_streamer(
+    ctx = webrtc_streamer(
         key="hand_tracking",
-        video_processor_factory=VideoProcessor,
+        video_processor_factory=FlexionVideoProcessor,
         media_stream_constraints={
             "video": {
                 "width": {"ideal": 1280},
@@ -130,6 +97,12 @@ with camera_col:
         },
         async_processing=True,
     )
+
+
+# Stop timer button
+if st.button("Stop Timer"):
+    if ctx.video_processor:
+        ctx.video_processor.stop_timer()
 
     st.html(
         """
