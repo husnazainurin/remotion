@@ -32,6 +32,29 @@ def get_therapist_account(user_id):
         cursor.close()
         conn.close()
 
+def get_therapist(referral_code):
+    conn = init_connection()
+    
+    try:
+        cursor = conn.cursor()
+    
+        cursor.execute(
+            """
+            SELECT *
+            FROM therapists
+            WHERE referral_code = ? ;
+            """, (referral_code,)
+        )
+    
+        id = cursor.fetchall()
+    
+        return id
+    
+    finally:
+        cursor.close()
+        conn.close()
+
+
 def get_referral_list():
     '''Return a list of all existing referral codes.'''
 

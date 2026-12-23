@@ -1,6 +1,6 @@
 from database.connection import init_connection
 
-def get_therapist(user_id):
+def get_patient_info(user_id):
     """Get the assigned physiotherapist for current patient."""
 
     conn = init_connection()
@@ -9,22 +9,24 @@ def get_therapist(user_id):
     try:
         cursor.execute(
             """
-            SELECT t.therapist_id, t.full_name, t.referral_code
+            SELECT t.therapist_id, t.full_name, t.referral_code, p.full_name, p.rom
             FROM patients AS p
-            INNER JOIN therapists AS t
+            LEFT JOIN therapists AS t
                 ON p.referral_code = t.referral_code
             WHERE p.user_id = ?
             """,
             (user_id,)
         )
 
-        therapist = cursor.fetchone()
+        patient = cursor.fetchone()
 
-        if therapist:
+        if patient:
             return {
-                "therapist_id": therapist[0],
-                "full_name": therapist[1],
-                "referral_code": therapist[2],
+                "therapist_id": patient[0],
+                "therapist_name": patient[1],
+                "referral_code": patient[2],
+                "patient_name": patient[3],
+                "rom" : patient[4] if not None else 0.0
             }
         
         return None
