@@ -5,7 +5,7 @@ from pathlib import Path
 from database.patients import get_therapist, update_patient_referral_code
 
 
-from auth.permissions import PATIENT, require_role
+from services.permissions import PATIENT, require_role
 
 
 user = require_role([PATIENT])

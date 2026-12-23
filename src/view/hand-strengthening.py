@@ -1,7 +1,17 @@
+import time
 import sys
 from pathlib import Path
 import streamlit as st
 from streamlit_webrtc import webrtc_streamer
+
+from pathlib import Path
+import sys
+
+# Get the parent directory of the current file and add it to sys.path
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+    
 from src.services.video_processor import FlexionVideoProcessor
 
 st.set_page_config(
@@ -9,9 +19,6 @@ st.set_page_config(
     layout="wide",
 )
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
 
 
 # from auth.permissions import PATIENT, require_role
@@ -68,22 +75,28 @@ with camera_col:
 
 
     # HAND GESTURE RECOGNITION MODULE
+    if "flexion_count" not in st.session_state:
+        st.session_state["flexion_count"] = 0
 
-    st.session_state.count = 0
+    count_placeholder = st.empty()
 
-    st.html(
-        """
-        <div class="studio-header">
-            <div class="studio-title">
-                <span class="live-indicator"></span>
-                <span>Live Hand-Landmark Camera Feed</span>
+    def render_count_header(count: int):
+        count_placeholder.html(
+            f"""
+            <div class="studio-header" style="flex-wrap: wrap;">
+                <div class="studio-title">
+                    <span class="live-indicator"></span>
+                    <span>Live Hand-Landmark Camera Feed</span>
+                </div>
+                <span class="studio-hint">Click <strong>START</strong> below to activate</span>
+                <div class="studio-title" style="flex-basis: 100%; width: 100%; margin-top: 0.5rem;">
+                    <p style="margin: 0;">Flexion Count: {count}</p>
+                </div>
             </div>
-            <span class="studio-hint">Click <strong>START</strong> below to activate</span>
-        </div>
-        """
-    )
+            """
+        )
 
-
+    render_count_header(st.session_state["flexion_count"])
 
     ctx = webrtc_streamer(
         key="hand_tracking",
@@ -98,11 +111,15 @@ with camera_col:
         async_processing=True,
     )
 
+    # Live-update flexion count while the stream is active
+    while ctx.state.playing:
+        if ctx.video_processor:
+            current_count = ctx.video_processor.get_count()
+            st.session_state["flexion_count"] = current_count
+            render_count_header(current_count)
+        time.sleep(0.25)
 
-# Stop timer button
-if st.button("Stop Timer"):
-    if ctx.video_processor:
-        ctx.video_processor.stop_timer()
+        
 
     st.html(
         """
