@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 from pathlib import Path
 
-# from database.therapists import get_patients_data, get_therapist_account
+from database.therapists import get_patients_data, get_therapist_account
 
 # Load External CSS
 def load_css(file_name):
@@ -20,16 +20,16 @@ load_css("dashboard.css")
 load_css("theme.css")
 
 
-def load_sessions():
-    '''Load session data of patients assigned to the therapist'''
+# def load_sessions():
+#     '''Load session data of patients assigned to the therapist'''
 
-st.session_state['user'] = {'user_id': 1, 'username': 'therapist1', 'passkey': 'pass', 'role_id': 1}
-therapist_info = {
-    'therapist_id' :1,
-    'user_id' : 1,
-    'referral_code' : 'PHY676767',
-    'full_name': 'Dr. Abu bin Abidin'
-}
+# st.session_state['user'] = {'user_id': 1, 'username': 'therapist1', 'passkey': 'pass', 'role_id': 1}
+# therapist_info = {
+#     'therapist_id' :1,
+#     'user_id' : 1,
+#     'referral_code' : 'PHY676767',
+#     'full_name': 'Dr. Abu bin Abidin'
+# }
 
 
 def overview_page():
@@ -40,7 +40,7 @@ def overview_page():
         st.html(
             '''
             <div class="KPI-card">
-                <h1 class = "KPI-text">3</h1>
+                <h2 class = "KPI-text">3</h2>
                 <p class = "KPI-caption">Assigned Patients</p>
             </div>
             '''
@@ -49,7 +49,7 @@ def overview_page():
         st.html(
             '''
             <div class="KPI-card">
-                <h1 class = "KPI-text">3</h1>
+                <h2 class = "KPI-text">3</h2>
                 <p class = "KPI-caption">New Recorded Sessions</p>
             </div>
             '''
@@ -60,7 +60,7 @@ def overview_page():
             st.html(
                 '''
                 <div class="KPI-card">
-                    <h1 class = "KPI-text">3</h1>
+                    <h2 class = "KPI-text">3</h2>
                     <p class = "KPI-caption">Requires Attention</p>
                 </div>
                 '''
@@ -69,11 +69,20 @@ def overview_page():
         st.html(
             '''
             <div class="KPI-card">
-                <h1 class = "KPI-text">0</h1>
+                <h2 class = "KPI-text">0</h2>
                 <p class = "KPI-caption">Achieve Daily Target</p>
             </div>
             '''
         )
+
+    st.html(
+        '''
+            <h1 class = "title">Patient's List</title>
+
+            '''
+    )
+
+    st.dataframe(patients)
         
 
 def individual_page():
@@ -84,10 +93,10 @@ def individual_page():
 # Session state guard
 if "user" in st.session_state and st.session_state["user"] is not None and st.session_state["user"]['role_id'] == 1:
 
-    # user = st.session_state["user"]
-    # therapist_info = get_therapist_account(user['user_id'])
+    user = st.session_state["user"]
+    therapist_info = get_therapist_account(user['user_id'])
 
-    # patients = (get_patients_data(therapist_info['referral_code']))
+    patients = (get_patients_data(therapist_info['referral_code']))
 
 
     # Profile banner

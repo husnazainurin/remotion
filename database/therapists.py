@@ -64,7 +64,7 @@ def get_patients_data(referral_code):
         cursor.execute(
             '''
             SELECT 
-                p.patient_id
+                p.patient_id,
                 p.full_name AS name,
                 FORMAT(s.date, 'yyyy-MM-dd HH:mm:ss') AS session_datetime,
                 s.hand_side,
@@ -99,7 +99,7 @@ def get_patients_data(referral_code):
 
         col_name = [column[0] for column in cursor.description]
 
-        df = pd.DataFrame(pt_list, columns=col_name)
+        df = pd.DataFrame([tuple(row) for row in pt_list], columns=col_name)
 
         return df
 

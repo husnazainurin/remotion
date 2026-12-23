@@ -61,7 +61,7 @@
     margin-bottom: 2.25rem;
 }
 
-.hero-text h1 {
+.hero-text {
     display: inline-block;
     margin: 0 0 0.5rem 0;
     font-size: 2.25rem;
@@ -77,11 +77,34 @@
     color: transparent;
 }
 
-.hero-text p {
+.hero-text {
     margin: 0;
     font-size: 1.05rem;
-    color: var(--text-tertiary);
+
 }
+
+p {
+    color: var(--text-primary);
+    -webkit-text-fill-color: var(--text-primary);
+}
+
+h1 {
+    display: inline-block;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: -0.4px;
+    background: linear-gradient(110deg,
+            #777CE8 5%,
+            #9498FF 45%,
+            #EBAF7E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+
 
 /* Buttons */
 
@@ -96,7 +119,7 @@
     font-weight: 700;
     font-size: 0.95rem;
     transition: all 0.2s ease;
-    
+
 }
 
 .stButton button[kind="secondary"] {
@@ -111,4 +134,3 @@
     box-shadow: 0 6px 20px rgba(148, 152, 255, 0.25);
     transition: all 0.2s ease;
 }
-
