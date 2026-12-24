@@ -2,13 +2,16 @@ import html
 import streamlit as st
 import base64
 from pathlib import Path
-from database.patients import get_therapist, update_patient_referral_code
+from database.patients import get_patient_info, update_patient_referral_code
+from database.therapists import get_therapist
 
 
 from services.permissions import PATIENT, require_role
 
 
 user = require_role([PATIENT])
+
+st.session_state['patient_info'] = get_patient_info(st.session_state['user']['user_id'])
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 IMAGE_DIR = ROOT_DIR/ "assets" / "images"
@@ -96,11 +99,11 @@ if "user" in st.session_state and st.session_state["user"] is not None:
 
     user = st.session_state["user"]
 
-    # Fetch linked physiotherapist from database
-    therapist = get_therapist(user['user_id'])
 
-
-    care_mode = "Therapist-Supervised" if therapist else "Independent Home Rehab"
+    if st.session_state['patient_info']['therapist_id'] is not None:
+        care_mode = "Therapist-Supervised"  
+    else :
+        care_mode = "Independent Home Rehab"
 
 
     # Patient Profile Hero Card
@@ -110,7 +113,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             <div class="profile-header">
                 <div class="profile-identity">
                     <div class="hero-text">
-                        <h1>{user['username']}</h1>
+                        <h1>{st.session_state['patient_info']['patient_name']}</h1>
                         <p>Welcome to ReMOTION! Review your care setup and select a rehabilitation module below.</p>
                     </div>
                 </div>
@@ -122,6 +125,29 @@ if "user" in st.session_state and st.session_state["user"] is not None:
 
     # 6. Rehabilitation Modules Section
     st.html('<div class="section-title">Assigned Rehabilitation Modules</div>')
+
+    with st.container():
+        st.html(
+                    f"""
+                    <div class="exercise-card">
+                        <div class="card-img-wrapper">
+                            {exercise1_image}
+                            <span class="tag tag-primary">Module 0 • ROM Estimation</span>
+                                
+                        </div>
+                        <div class="card-body">
+                            <h3>Update ROM</h3>
+                            <p>Feeling like you're improving? Test and update your ROM here!</p>
+                            <div class="card-meta">
+                                <span>🎯 Target: ROM Estimation</span>
+                            </div>
+                        </div>
+                    </div>
+                    """
+                )
+        if st.button("Start ROM Test", key="btn_rom", use_container_width=True):
+                    st.switch_page("view/rom_estimation.py")
+    
     left_col, right_col = st.columns(2, gap="large")
 
     # Hand Strengthening
@@ -174,9 +200,9 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     therapist_col, privacy_col = st.columns([3, 2], gap="large")
 
     with therapist_col:
-        if therapist:
-            safe_therapist_name = html.escape(str(therapist["full_name"]))
-            safe_ref_code = html.escape(str(therapist["referral_code"]))
+        if st.session_state['patient_info']['therapist_id']:
+            safe_therapist_name = html.escape(str(st.session_state['patient_info']["therapist_name"]))
+            safe_ref_code = html.escape(str(st.session_state['patient_info']["referral_code"]))
             st.html(
                 f"""
                 <div class="info-card">

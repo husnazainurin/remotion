@@ -22,7 +22,7 @@ st.set_page_config(
 from src.services.permissions import PATIENT, require_role
 
 # Role authentication
-user = require_role([PATIENT])
+# user = require_role([PATIENT])
 
 
 def load_css(file_name: str):
@@ -55,49 +55,38 @@ st.html(
 
 # TUTORIAL VIDEO
 camera_col, guide_col = st.columns([7, 5], gap="large")
-video_path = ROOT_DIR / "assets" / "videos" / "hand_strengthening.mp4"
 
 with camera_col:
 
+    # HAND GESTURE RECOGNITION MODULE
+    if "start_session" not in st.session_state:
+        st.session_state["start_session"] = False
+
     st.html(
         """
-        <div class="studio-header">
+        <div class="studio-header" style="flex-wrap: wrap;">
             <div class="studio-title">
-                <span>Tutorial Video</span>
+                <span class="live-indicator"></span>
+                <span>Live Hand-Landmark Camera Feed</span>
             </div>
-            <span class="studio-hint">Please watch the tutorial to understand the correct hand movements and exercise technique.</span>
+            <span class="studio-hint">Click <strong>START</strong> below to activate</span>
+            <div class="studio-title" style="flex-basis: 100%; width: 100%; margin-top: 0.5rem;">
+            </div>
         </div>
         """
     )
-    st.video(video_path)
-
-
-    # HAND GESTURE RECOGNITION MODULE
-    if "flexion_count" not in st.session_state:
-        st.session_state["flexion_count"] = 0
-    if "avg_rom" not in st.session_state:
-            st.session_state["avg_rom"] = 0.0
 
     count_placeholder = st.empty()
 
-    def render_count_header(count: int, rom:float):
+    def render_count_header(count):
         count_placeholder.html(
             f"""
-            <div class="studio-header" style="flex-wrap: wrap;">
-                <div class="studio-title">
-                    <span class="live-indicator"></span>
-                    <span>Live Hand-Landmark Camera Feed</span>
-                </div>
-                <span class="studio-hint">Click <strong>START</strong> below to activate</span>
-                <div class="studio-title" style="flex-basis: 100%; width: 100%; margin-top: 0.5rem;">
-                    <p style="margin: 0;">Flexion Count: {count}</p>
-                    <p style="margin: 0;">Avg ROM This Session: {rom:.2f}</p>
-                </div>
+            <div class = "studio-header">
+                <p>Flexion Count: {count}</p>
             </div>
             """
         )
 
-    render_count_header(st.session_state["flexion_count"], st.session_state['avg_rom'])
 
     ctx = webrtc_streamer(
         key="hand_tracking",
@@ -114,12 +103,15 @@ with camera_col:
 
     # Live-update flexion count while the stream is active
     while ctx.state.playing:
+        if "flexion_count" not in st.session_state:
+                st.session_state["flexion_count"] = 0
+        render_count_header(st.session_state["flexion_count"])
+
         if ctx.video_processor:
             current_count = ctx.video_processor.get_values()['count']
-            current_rom = ctx.video_processor.get_values()['rom']
             st.session_state["flexion_count"] = current_count
-            st.session_state["avg_rom"] = current_rom
-            render_count_header(current_count, current_rom)
+            render_count_header(current_count)
+
         time.sleep(0.25)
 
         

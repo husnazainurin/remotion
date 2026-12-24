@@ -28,7 +28,7 @@ def get_user_by_username(username):
                 "user_id": user[0],
                 "username": user[1],
                 "passkey": user[2],
-                "role_id": user[3]
+                "role_id": user[3],
             }
 
         return None

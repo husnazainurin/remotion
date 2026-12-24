@@ -238,7 +238,7 @@ hr {
 
 /* Exercise Card Footer (Native Streamlit Button merged into Card) */
 .st-key-btn_strengthening,
-.st-key-btn_opposition {
+.st-key-btn_opposition, .st-key-btn_rom {
     background: var(--surface);
     margin-top: -1rem !important;
     border: 1px solid var(--border);

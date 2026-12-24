@@ -108,21 +108,6 @@ class HandLandmarkerProcessor:
                 landmarks
             )
 
-            display_text = "Hand Detected"
-
-        else:
-            display_text = "No Hand Detected"
-
-        # Display detection status
-        cv2.putText(
-            frame,
-            display_text,
-            (20, 40),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.8,
-            (255, 255, 0),
-            2
-        )
 
         return frame, result
 

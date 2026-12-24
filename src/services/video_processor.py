@@ -4,19 +4,18 @@ import cv2
 from streamlit_webrtc import VideoProcessorBase
 from assets.model.gesture_recognizer import GestureRecognitionProcessor
 from assets.model.landmarker import HandLandmarkerProcessor
-from assets.model.rom_calculator import ROMCalculator
+import numpy as np
+import streamlit_hotkeys as hotkeys
 
 
 class FlexionVideoProcessor(VideoProcessorBase):
     def __init__(self):
         self.landmarker = HandLandmarkerProcessor()
         self.gesture_recognizer = GestureRecognitionProcessor()
-        self.rom_calculator = ROMCalculator()
         self._lock = threading.Lock()
 
         # State tracking for rehab rep counting
         self.count = 0
-        self.avg_rom = 0.00
         self.started = False
         self.hand_state = None  # "closed" or "open"
 
@@ -29,11 +28,7 @@ class FlexionVideoProcessor(VideoProcessorBase):
 
     def get_values(self) -> dict:
         with self._lock:
-            return {'count': self.count, 'rom': self.avg_rom}
-
-    def get_rom_summary(self) -> dict:
-        with self._lock:
-            return self.rom_calculator.get_session_summary()
+            return {'count': self.count}
 
     def stop_timer(self):
         """Allow the user to stop the timer anytime."""
@@ -71,10 +66,6 @@ class FlexionVideoProcessor(VideoProcessorBase):
                     display_text = "Please start with a closed fist"
 
             else:
-                # Feed current frame's landmarks into ROMCalculator
-                if landmark_result and landmark_result.hand_landmarks:
-                    self.rom_calculator.update(landmark_result.hand_landmarks[0])
-
                 # Update countdown timer
                 elapsed = time.time() - self.start_time
                 self.remaining_time = max(0, self.timer_duration - elapsed)
@@ -96,9 +87,6 @@ class FlexionVideoProcessor(VideoProcessorBase):
                         display_text = "Gesture: Not Recognized"
 
             current_remaining = int(self.remaining_time)
-            rom_stats = self.rom_calculator.get_session_summary()
-            avg_rom = sum(j["rom"] for j in rom_stats.values()) / len(rom_stats)
-            self.avg_rom = avg_rom
 
         # Draw status / gesture text
         cv2.putText(
@@ -110,7 +98,6 @@ class FlexionVideoProcessor(VideoProcessorBase):
             (255, 255, 0),
             2,
         )
-
 
         # Draw timer countdown
         cv2.putText(
@@ -130,3 +117,4 @@ class FlexionVideoProcessor(VideoProcessorBase):
             self.landmarker.close()
         if hasattr(self, "gesture_recognizer"):
             self.gesture_recognizer.close()
+
