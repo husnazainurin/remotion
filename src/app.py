@@ -23,12 +23,6 @@ logIn_page = st.Page(
 )
 signUp_page = st.Page("view/signUp.py", title="Sign Up", visibility="hidden")
 faqs_page = st.Page("view/faqs.py", title="FAQs", icon=":material/help:")
-dashboard_page = st.Page(
-    "view/dashboard.py",
-    title="Dashboard",
-    icon=":material/dashboard:",
-    visibility="visible" if is_therapist else "hidden",
-)
 profile_page = st.Page(
     "view/profile.py",
     title="Profile",
@@ -61,6 +55,9 @@ log_out_page = st.Page(
     visibility= 'visible' if (is_logged_in) else 'hidden',
 )
 
+dashboard_page = st.Page("view/overview_dashboard.py", title="Dashboard", visibility="visible" if (is_logged_in and is_therapist) else "hidden")
+report = st.Page("view/individual_report.py", title="Report", visibility = 'hidden')
+
 pg = st.navigation(
     [
         home_page,
@@ -68,6 +65,7 @@ pg = st.navigation(
         signUp_page,
         profile_page,
         dashboard_page,
+        report,
         hand_strengthening_page,
         hand_opposition_page,
         rom_estimation_page,

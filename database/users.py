@@ -3,8 +3,6 @@ import hashlib
 import secrets
 import string
 
-
-
 def get_user_by_username(username):
     '''Fetch account from database using username'''
     conn = init_connection()
@@ -122,18 +120,17 @@ def generate_referral_code(length=8):
 
 
 
-def create_account( username, password, role_id, full_name, referral_code= None):
+def create_account(username, password, role_id, full_name, referral_code=None):
     """
-    Create a patient profile and update the database
+    Create a patient profile, initialize their ROM record, and update the database
     """
-
+    conn = None
+    cursor = None
 
     try:
-
         # Opens a connection
         conn = init_connection()
         cursor = conn.cursor()
-
 
         # Check username availability
         cursor.execute(
@@ -152,9 +149,8 @@ def create_account( username, password, role_id, full_name, referral_code= None)
                 "This username is already taken. Please select a different username."
             )
 
-
-        # Validate patient referral code, if it is given, whether if it matches any of the physiotherapists'
-        if referral_code != None:
+        # Validate patient referral code, if it is given, whether it matches any of the physiotherapists'
+        if referral_code is not None:
             cursor.execute(
                 """
                 SELECT therapist_id
@@ -170,7 +166,6 @@ def create_account( username, password, role_id, full_name, referral_code= None)
                 raise ValueError(
                     "Invalid therapist referral code. Please refer to your physician."
                 )
-
 
         # Hash password
         password_hash = hash_password(password)
@@ -189,15 +184,13 @@ def create_account( username, password, role_id, full_name, referral_code= None)
             (
                 username,
                 password_hash,
-                role_id
+                role_id,
             ),
         )
 
         user_id = cursor.fetchone()[0]
 
-
-        # Insert into corresponding patients table
-
+        # Insert into corresponding patients table and capture patient_id
         cursor.execute(
             """
             INSERT INTO dbo.patients (
@@ -205,6 +198,7 @@ def create_account( username, password, role_id, full_name, referral_code= None)
                 referral_code,
                 full_name
             )
+            OUTPUT INSERTED.patient_id
             VALUES (?, ?, ?)
             """,
             (
@@ -214,30 +208,29 @@ def create_account( username, password, role_id, full_name, referral_code= None)
             ),
         )
 
+        patient_id = cursor.fetchone()[0]
 
+        # Initialize a row in dbo.rom with only patient_id (all other columns default to NULL)
+        cursor.execute(
+            """
+            INSERT INTO dbo.rom (patient_id)
+            VALUES (?)
+            """,
+            (patient_id,),
+        )
 
         # Commit transaction
-
         conn.commit()
 
         return user_id
 
-
     except Exception:
-
         if conn:
             conn.rollback()
-
         raise
 
-
     finally:
-
         if cursor:
             cursor.close()
-
         if conn:
             conn.close()
-
-
-

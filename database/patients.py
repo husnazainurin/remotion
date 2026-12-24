@@ -88,6 +88,48 @@ def update_patient_referral_code(user_id, referral_code):
         cursor.close()
         conn.close()
 
+def get_rom(patient_id):
+    conn = init_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            """
+            SELECT * FROM rom
+            WHERE patient_id = ?
+            """,
+            (patient_id,)
+        )
+
+        rom = cursor.fetchone()
+
+        return {
+            "patient_id": rom[0],
+
+            "thumb_mcp": rom[1],
+            "thumb_ip": rom[2],
+
+            "index_mcp": rom[3],
+            'index_pip' : rom[4],
+            'index_dip' : rom[5],
+
+            "middle_mcp": rom[6],
+            'middle_pip' : rom[7],
+            'middle_dip' : rom[8],  
+
+            "ring_mcp": rom[9],
+            'ring_pip' : rom[10],
+            'ring_dip' : rom[11],    
+
+            "pinky_mcp": rom[12],
+            'pinky_pip' : rom[13],
+            'pinky_dip' : rom[14],   
+        }
+
+    finally:
+        cursor.close()
+        conn.close() 
+
 def update_rom(patient_id, rom_result):
     conn = init_connection()
     cursor = conn.cursor()
@@ -130,6 +172,51 @@ def update_rom(patient_id, rom_result):
         conn.commit()
         return cursor.rowcount > 0
 
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def add_feedback(patient_id, session_datetime, feedback):
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            UPDATE sessions
+            SET feedback = ?
+            WHERE patient_id = ? AND session_datetime = ?
+            """,
+            (feedback, patient_id, session_datetime),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
+    finally:
+        cursor.close()
+        conn.close()
+
+def get_patient_feedback(patient_id):
+    """Fetch all non-empty therapist feedback entries with session date for a patient."""
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            SELECT date, feedback
+            FROM sessions
+            WHERE patient_id = ?
+              AND feedback IS NOT NULL
+              AND LTRIM(RTRIM(feedback)) <> ''
+            ORDER BY date DESC
+            """,
+            (patient_id,),
+        )
+        rows = cursor.fetchall()
+        return [
+            {"date": row[0], "feedback": row[1]}
+            for row in rows
+            if row[1]
+        ]
     finally:
         cursor.close()
         conn.close()
