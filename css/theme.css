@@ -111,7 +111,7 @@ h1 {
 .stButton button[kind="primary"] {
     background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);
     color: #FFFFFF;
-    width: fit-content;
+    width: 100%;
     border: none;
     box-shadow: 0 10px 25px rgba(148, 152, 255, 0.4);
     border-radius: var(--radius-medium);
@@ -126,11 +126,19 @@ h1 {
     background: linear-gradient(135deg, var(--primary) 0%, #8387F5 100%);
     color: #13131D;
     border: none;
-    width: fit-content;
+    width: 100%;
     border-radius: var(--radius-medium);
     padding: 0.85rem 1.5rem;
     font-weight: 700;
     font-size: 0.95rem;
     box-shadow: 0 6px 20px rgba(148, 152, 255, 0.25);
     transition: all 0.2s ease;
+}
+
+.stButton button:hover {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 18px rgba(148, 152, 255, 0.35) !important;
+    transform: translateY(-2px);
 }

@@ -64,14 +64,12 @@
     left: 8%;
     right: 8%;
     height: 2px;
-    background: linear-gradient(
-        90deg,
-        transparent 0%,
-        #777CE8 25%,
-        #7CE8FF 50%,
-        #FFC694 75%,
-        transparent 100%
-    );
+    background: linear-gradient(90deg,
+            transparent 0%,
+            #777CE8 25%,
+            #7CE8FF 50%,
+            #FFC694 75%,
+            transparent 100%);
 }
 
 .exercise-hero-content {
@@ -118,12 +116,10 @@
     font-weight: 800;
     letter-spacing: -0.5px;
     line-height: 1.15;
-     background: linear-gradient(
-        110deg,
-        #777CE8 5%,
-        #9498FF 45%,
-        #EBAF7E 100%
-    );
+    background: linear-gradient(110deg,
+            #777CE8 5%,
+            #9498FF 45%,
+            #EBAF7E 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -164,6 +160,11 @@
     color: var(--text-primary);
 }
 
+
+[data-testid="stCameraInput"] video,
+    [data-testid="stCameraInput"] img {
+        transform: scaleX(-1);
+    }
 
 .live-indicator {
     width: 9px;
@@ -304,4 +305,3 @@ iframe[title="streamlit_webrtc.webrtc_streamer"] {
         0 18px 40px rgba(0, 0, 0, 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-
