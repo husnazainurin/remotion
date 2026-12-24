@@ -33,5 +33,5 @@ print("Confusion Matrix:")
 print(confusion_matrix(y_test, y_pred))
 
 # 5. Save the trained SVM model
-joblib.dump(model, "gesture_svm_model.pkl")
-print("\nModel saved to gesture_svm_model.pkl")
+joblib.dump(model, "svm_model.pkl")
+print("\nModel saved to svm_model.pkl")

@@ -9,11 +9,12 @@ class OppositionGestureProcessor:
         1: "Thumb to Middle Finger",
         2: "Thumb to Pinky Finger",
         3: "Thumb to Ring Finger",
+        4: "Untouched"
     }
 
     def __init__(self, model_path=None, confidence_threshold=0.75):
         if model_path is None:
-            model_path = Path(__file__).resolve().parent / "gesture_svm_model.pkl"
+            model_path = Path(__file__).resolve().parent / "svm_model2.pkl"
 
         self.clf = joblib.load(model_path)
         self.confidence_threshold = confidence_threshold
