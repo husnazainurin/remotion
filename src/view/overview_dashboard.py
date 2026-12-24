@@ -18,11 +18,9 @@ def load_css(file_name):
         st.html(f"<style>{css_path.read_text(encoding='utf-8')}</style>")
 
 
-load_css("dashboard.css")
 load_css("theme.css")
+load_css("dashboard.css")
 
-# Temporary dev login (remove when real auth is active)
-st.session_state["user"] = get_user_by_username("therapist1")
 
 user = st.session_state.get("user")
 if user is not None and user["role_id"] == 1:
@@ -51,9 +49,9 @@ if user is not None and user["role_id"] == 1:
     with col1:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{patients['patient_id'].nunique()}</h2>
-                <p class="KPI-caption">Assigned Patients</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{patients['patient_id'].nunique()}</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Assigned Patients</div>
             </div>
             """
         )
@@ -66,18 +64,38 @@ if user is not None and user["role_id"] == 1:
         .reset_index(drop=True)
     )
 
+    col_widths = [1.0, 4.0, 1.5]
+    headers = ["Patient ID", "Patient Name", "Action"]
+
+    header_cols = st.columns(col_widths)
+    for h_col, title in zip(header_cols, headers):
+        h_col.markdown(f"**{title}**")
+
+    st.markdown("---")
+
     for _, row in unique_patients.iterrows():
-        if st.button(
-            row["name"],
-            key=f"patient_{row['patient_id']}",
-            use_container_width=True,
-        ):
-            patient_id = int(row["patient_id"])
-            st.session_state["report"] = {
-                "patient_id": patient_id,
-                "name": row["name"],
-                "sessions": patients[patients["patient_id"] == patient_id].copy(),
-            }
-            st.switch_page("view/individual_report.py")
+        r_cols = st.columns(col_widths, vertical_alignment="center")
+        patient_id = int(row["patient_id"])
+
+        r_cols[0].write(str(patient_id))
+        r_cols[1].write(row["name"])
+
+        with r_cols[2]:
+            if st.button(
+                "View Report",
+                key=f"patient_{patient_id}",
+                use_container_width=True,
+            ):
+                st.session_state["report"] = {
+                    "patient_id": patient_id,
+                    "name": row["name"],
+                    "sessions": patients[patients["patient_id"] == patient_id].copy(),
+                }
+                st.switch_page("view/individual_report.py")
+
+        st.markdown(
+            "<hr style='margin: 0.25rem 0; border-color: rgba(255,255,255,0.1);'>",
+            unsafe_allow_html=True,
+        )
 else:
     st.warning("Please log in as a therapist to view this page.")

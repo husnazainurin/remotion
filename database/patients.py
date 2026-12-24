@@ -195,4 +195,30 @@ def add_feedback(patient_id, session_datetime, feedback):
         cursor.close()
         conn.close()
 
+def get_patient_feedback(patient_id):
+    """Fetch all non-empty therapist feedback entries with session date for a patient."""
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            SELECT date, feedback
+            FROM sessions
+            WHERE patient_id = ?
+              AND feedback IS NOT NULL
+              AND LTRIM(RTRIM(feedback)) <> ''
+            ORDER BY date DESC
+            """,
+            (patient_id,),
+        )
+        rows = cursor.fetchall()
+        return [
+            {"date": row[0], "feedback": row[1]}
+            for row in rows
+            if row[1]
+        ]
+    finally:
+        cursor.close()
+        conn.close()
+
 
