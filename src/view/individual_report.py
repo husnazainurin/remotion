@@ -7,8 +7,9 @@ if str(ROOT_DIR) not in sys.path:
 
 import pandas as pd
 import streamlit as st
+from google import genai
 
-from database.patients import get_rom
+from database.patients import get_rom, add_feedback
 
 
 def load_css(file_name):
@@ -31,15 +32,81 @@ def get_tam(*values):
     return f"{sum(valid):.1f}°" if valid else "—"
 
 
-load_css("dashboard.css")
+def make_feedback_friendly(raw_feedback: str) -> str:
+    """Rewrite therapist feedback into a short friendly one-liner + clear highlights."""
+    client = genai.Client(api_key=st.secrets["gemini_api"]["api_key"])
+    prompt = f"""
+Rewrite the following hand rehabilitation therapist feedback into a warm, encouraging, patient-friendly message.
+Keep it brief and strictly follow this format:
+- Start with ONE encouraging sentence summarizing the feedback.
+- Follow with 2 to 3 short, clear bullet-point highlights (starting with "•").
+Do not add extra headings, disclaimers, or lengthy paragraphs.
+
+Therapist notes:
+{raw_feedback}
+"""
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt,
+    )
+    return response.text.strip()
+
+
+@st.dialog("Session Feedback")
+def feedback_dialog(patient_id, session_datetime, session_label, existing_feedback=""):
+    st.caption(f"Session: {session_label}")
+
+    state_key = f"draft_feedback_{patient_id}_{session_label}"
+    if state_key not in st.session_state:
+        st.session_state[state_key] = existing_feedback
+
+    feedback_text = st.text_area(
+        "Therapist Feedback",
+        value=st.session_state[state_key],
+        height=140,
+        placeholder="e.g., Good improvement in index flexion, keep practicing opposition reps daily.",
+    )
+    st.session_state[state_key] = feedback_text
+
+    col_ai, col_save = st.columns(2)
+
+    with col_ai:
+        if st.button("✨ Make Friendlier (AI)", use_container_width=True):
+            if not feedback_text.strip():
+                st.warning("Please enter some feedback first.")
+            else:
+                with st.spinner("Rewriting..."):
+                    try:
+                        st.session_state[state_key] = make_feedback_friendly(feedback_text)
+                        st.rerun(scope="fragment")
+                    except Exception as e:
+                        st.error(f"Gemini API error: {e}")
+
+    with col_save:
+        if st.button("Save Feedback", type="primary", use_container_width=True):
+            if not st.session_state[state_key].strip():
+                st.warning("Feedback cannot be empty.")
+            else:
+                success = add_feedback(
+                    patient_id,
+                    session_datetime,
+                    st.session_state[state_key].strip(),
+                )
+                if success:
+                    st.success("Feedback saved!")
+                    del st.session_state[state_key]
+                    st.rerun()
+                else:
+                    st.error("Failed to update feedback in the database.")
+
+
 load_css("theme.css")
+load_css("dashboard.css")
 
 user = st.session_state.get("user")
 if user is not None and user["role_id"] == 1:
     if "report" not in st.session_state:
         st.warning("No patient selected.")
-        if st.button("Back to Overview"):
-            st.switch_page("view/overview_dashboard.py")
         st.stop()
 
     report = st.session_state["report"]
@@ -55,9 +122,6 @@ if user is not None and user["role_id"] == 1:
 
     rom_data = get_rom(patient_id)
 
-    if st.button("← Back to Overview"):
-        st.switch_page("view/overview_dashboard.py")
-
     # Profile banner
     st.html(
         f"""
@@ -66,7 +130,6 @@ if user is not None and user["role_id"] == 1:
                 <div class="hero-identity">
                     <div class="hero-text">
                         <h1>{patient_name}</h1>
-                        <p>Patient ID: {patient_id} · Individual rehabilitation progress and ROM summary.</p>
                     </div>
                 </div>
             </div>
@@ -79,7 +142,7 @@ if user is not None and user["role_id"] == 1:
 
     total_sessions = len(sessions)
     last_session = (
-        sessions["session_datetime"].iloc[0].strftime("%Y-%m-%d")
+        sessions["session_datetime"].iloc[0].strftime("%d %b %Y")
         if total_sessions > 0
         else "—"
     )
@@ -107,9 +170,9 @@ if user is not None and user["role_id"] == 1:
     with col1:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{total_sessions}</h2>
-                <p class="KPI-caption">Total Sessions</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{total_sessions}</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Total Sessions</div>
             </div>
             """
         )
@@ -117,9 +180,9 @@ if user is not None and user["role_id"] == 1:
     with col2:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{last_session}</h2>
-                <p class="KPI-caption">Last Session</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: x-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{last_session}</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Last Session</div>
             </div>
             """
         )
@@ -127,9 +190,9 @@ if user is not None and user["role_id"] == 1:
     with col3:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{total_minutes}</h2>
-                <p class="KPI-caption">Total Time (min)</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{total_minutes}</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Total Time (min)</div>
             </div>
             """
         )
@@ -137,9 +200,9 @@ if user is not None and user["role_id"] == 1:
     with col4:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{avg_duration}s</h2>
-                <p class="KPI-caption">Avg Session Duration</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{avg_duration}s</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Avg Session Duration</div>
             </div>
             """
         )
@@ -147,9 +210,9 @@ if user is not None and user["role_id"] == 1:
     with col5:
         st.html(
             f"""
-            <div class="KPI-card">
-                <h2 class="KPI-text">{hand_split}</h2>
-                <p class="KPI-caption">Hand Split (L / R)</p>
+            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{hand_split}</div>
+                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Hand Split (L / R)</div>
             </div>
             """
         )
@@ -157,29 +220,23 @@ if user is not None and user["role_id"] == 1:
     # ── 2. LATEST RANGE OF MOTION ────────────────────────────────────────────
     st.html('<h1 class="title">Latest Range of Motion Record</h1>')
 
-    if rom_data:
-        # Handle dict or list-of-dicts return format from get_rom()
-        r = rom_data[0] if isinstance(rom_data, list) else rom_data
+    thumb_mcp, thumb_ip = rom_data["thumb_mcp"], rom_data["thumb_ip"]
+    idx_mcp, idx_pip, idx_dip = rom_data["index_mcp"], rom_data["index_pip"], rom_data["index_dip"]
+    mid_mcp, mid_pip, mid_dip = rom_data["middle_mcp"], rom_data["middle_pip"], rom_data["middle_dip"]
+    ring_mcp, ring_pip, ring_dip = rom_data["ring_mcp"], rom_data["ring_pip"], rom_data["ring_dip"]
+    pinky_mcp, pinky_pip, pinky_dip = rom_data["pinky_mcp"], rom_data["pinky_pip"], rom_data["pinky_dip"]
 
-        thumb_mcp, thumb_ip = r.get("thumb_mcp"), r.get("thumb_ip")
-        idx_mcp, idx_pip, idx_dip = r.get("index_mcp"), r.get("index_pip"), r.get("index_dip")
-        mid_mcp, mid_pip, mid_dip = r.get("middle_mcp"), r.get("middle_pip"), r.get("middle_dip")
-        ring_mcp, ring_pip, ring_dip = r.get("ring_mcp"), r.get("ring_pip"), r.get("ring_dip")
-        pinky_mcp, pinky_pip, pinky_dip = r.get("pinky_mcp"), r.get("pinky_pip"), r.get("pinky_dip")
-
-        st.markdown(
-            f"""
-| Finger | MCP (°) | PIP (°) | DIP/IP (°) | TAM (°) |
-| :--- | :---: | :---: | :---: | :---: |
-| Index | {format_val(idx_mcp)} | {format_val(idx_pip)} | {format_val(idx_dip)} | {get_tam(idx_mcp, idx_pip, idx_dip)} |
-| Middle | {format_val(mid_mcp)} | {format_val(mid_pip)} | {format_val(mid_dip)} | {get_tam(mid_mcp, mid_pip, mid_dip)} |
-| Ring | {format_val(ring_mcp)} | {format_val(ring_pip)} | {format_val(ring_dip)} | {get_tam(ring_mcp, ring_pip, ring_dip)} |
-| Pinky | {format_val(pinky_mcp)} | {format_val(pinky_pip)} | {format_val(pinky_dip)} | {get_tam(pinky_mcp, pinky_pip, pinky_dip)} |
-| Thumb | {format_val(thumb_mcp)} | — | {format_val(thumb_ip)} | {get_tam(thumb_mcp, thumb_ip)} |
-"""
-        )
-    else:
-        st.info("No Range of Motion (ROM) record found for this patient yet.")
+    st.markdown(
+        f"""
+    | Finger | MCP (°) | PIP (°) | DIP/IP (°) | TAM (°) |
+    | :--- | :---: | :---: | :---: | :---: |
+    | Index | {format_val(idx_mcp)} | {format_val(idx_pip)} | {format_val(idx_dip)} | {get_tam(idx_mcp, idx_pip, idx_dip)} |
+    | Middle | {format_val(mid_mcp)} | {format_val(mid_pip)} | {format_val(mid_dip)} | {get_tam(mid_mcp, mid_pip, mid_dip)} |
+    | Ring | {format_val(ring_mcp)} | {format_val(ring_pip)} | {format_val(ring_dip)} | {get_tam(ring_mcp, ring_pip, ring_dip)} |
+    | Pinky | {format_val(pinky_mcp)} | {format_val(pinky_pip)} | {format_val(pinky_dip)} | {get_tam(pinky_mcp, pinky_pip, pinky_dip)} |
+    | Thumb | {format_val(thumb_mcp)} | — | {format_val(thumb_ip)} | {get_tam(thumb_mcp, thumb_ip)} |
+    """
+    )
 
     # ── 3. EXERCISE PERFORMANCE & PROGRESS ───────────────────────────────────
     if total_sessions > 0:
@@ -203,48 +260,89 @@ if user is not None and user["role_id"] == 1:
             with col:
                 st.html(
                     f"""
-                    <div class="KPI-card">
-                        <h2 class="KPI-text">{value}</h2>
-                        <p class="KPI-caption">{label}</p>
+                    <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
+                        <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{value}</div>
+                        <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">{label}</div>
                     </div>
                     """
                 )
 
-        # Progress over time chart
-        chart_cols = [
-            c for c in ["grip_count", "index_count", "middle_count", "ring_count", "pinky_count"]
-            if c in sessions.columns
-        ]
-        if chart_cols:
-            chart_df = (
-                sessions[["session_datetime"] + chart_cols]
-                .sort_values("session_datetime")
-                .set_index("session_datetime")
-            )
-            st.line_chart(chart_df)
-
         # ── 4. SESSION LOG ───────────────────────────────────────────────────
         st.html('<h1 class="title">Session History</h1>')
 
-        display_cols = [
-            c for c in [
-                "session_datetime",
-                "exercise_name",
-                "hand_side",
-                "duration_seconds",
-                "grip_count",
-                "index_count",
-                "middle_count",
-                "ring_count",
-                "pinky_count",
-            ]
-            if c in sessions.columns
+        col_widths = [1.5, 1.8, 0.8, 1.0, 0.7, 0.7, 0.7, 0.7, 0.7, 1.4]
+        headers = [
+            "Date & Time",
+            "Exercise",
+            "Hand",
+            "Duration (s)",
+            "Grip",
+            "Index",
+            "Middle",
+            "Ring",
+            "Pinky",
+            "Feedback",
         ]
-        st.dataframe(
-            sessions[display_cols],
-            use_container_width=True,
-            hide_index=True,
-        )
+
+        header_cols = st.columns(col_widths)
+        for h_col, title in zip(header_cols, headers):
+            h_col.markdown(f"**{title}**")
+
+        st.markdown("---")
+
+        for idx, row in sessions.iterrows():
+            r_cols = st.columns(col_widths, vertical_alignment="center")
+
+            dt_str = (
+                row["session_datetime"].strftime("%d %b %Y, %H:%M")
+                if pd.notna(row["session_datetime"])
+                else "—"
+            )
+            exercise = (
+                row["exercise_name"]
+                if "exercise_name" in sessions.columns and pd.notna(row["exercise_name"])
+                else "—"
+            )
+            hand = (
+                str(row["hand_side"]).capitalize()
+                if "hand_side" in sessions.columns and pd.notna(row["hand_side"])
+                else "—"
+            )
+            duration = (
+                f"{int(row['duration_seconds'])}"
+                if "duration_seconds" in sessions.columns and pd.notna(row["duration_seconds"])
+                else "—"
+            )
+
+            def safe_int(col_name):
+                if col_name in sessions.columns and pd.notna(row[col_name]):
+                    return str(int(row[col_name]))
+                return "—"
+
+            r_cols[0].write(dt_str)
+            r_cols[1].write(exercise)
+            r_cols[2].write(hand)
+            r_cols[3].write(duration)
+            r_cols[4].write(safe_int("grip_count"))
+            r_cols[5].write(safe_int("index_count"))
+            r_cols[6].write(safe_int("middle_count"))
+            r_cols[7].write(safe_int("ring_count"))
+            r_cols[8].write(safe_int("pinky_count"))
+
+            with r_cols[9]:
+                existing_fb = (
+                    row["feedback"]
+                    if "feedback" in sessions.columns and pd.notna(row["feedback"])
+                    else ""
+                )
+                btn_label = "Edit Feedback" if existing_fb else "Add Feedback"
+                if st.button(btn_label, key=f"feedback_btn_{idx}", use_container_width=True):
+                    feedback_dialog(patient_id, row["session_datetime"], dt_str, existing_fb)
+
+            st.markdown(
+                "<hr style='margin: 0.25rem 0; border-color: rgba(255,255,255,0.1);'>",
+                unsafe_allow_html=True,
+            )
     else:
         st.info("This patient has no recorded exercise sessions yet.")
 else:

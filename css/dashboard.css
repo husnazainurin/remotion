@@ -34,11 +34,11 @@
 }
 
 .KPI-text {
-    color: #000000 !important;
+    color: var(--background) !important;
     font-size: xx-large;
 }
 
 .KPI-caption {
-    color: #000000 !important;
+    color: var(--background) !important;
     font-size: medium;
 }

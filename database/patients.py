@@ -102,7 +102,29 @@ def get_rom(patient_id):
         )
 
         rom = cursor.fetchone()
-        return rom
+
+        return {
+            "patient_id": rom[0],
+
+            "thumb_mcp": rom[1],
+            "thumb_ip": rom[2],
+
+            "index_mcp": rom[3],
+            'index_pip' : rom[4],
+            'index_dip' : rom[5],
+
+            "middle_mcp": rom[6],
+            'middle_pip' : rom[7],
+            'middle_dip' : rom[8],  
+
+            "ring_mcp": rom[9],
+            'ring_pip' : rom[10],
+            'ring_dip' : rom[11],    
+
+            "pinky_mcp": rom[12],
+            'pinky_pip' : rom[13],
+            'pinky_dip' : rom[14],   
+        }
 
     finally:
         cursor.close()
@@ -150,6 +172,25 @@ def update_rom(patient_id, rom_result):
         conn.commit()
         return cursor.rowcount > 0
 
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def add_feedback(patient_id, session_datetime, feedback):
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            UPDATE sessions
+            SET feedback = ?
+            WHERE patient_id = ? AND session_datetime = ?
+            """,
+            (feedback, patient_id, session_datetime),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
     finally:
         cursor.close()
         conn.close()

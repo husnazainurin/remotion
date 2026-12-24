@@ -2,7 +2,7 @@ import html
 import streamlit as st
 import base64
 from pathlib import Path
-from database.patients import get_patient_info, update_patient_referral_code
+from database.patients import get_patient_info, update_patient_referral_code, get_rom
 from database.therapists import get_therapist
 
 
@@ -11,7 +11,10 @@ from services.permissions import PATIENT, require_role
 
 user = require_role([PATIENT])
 
+
 st.session_state['patient_info'] = get_patient_info(st.session_state['user']['user_id'])
+
+rom = get_rom(st.session_state['patient_info']['patient_id'])
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 IMAGE_DIR = ROOT_DIR/ "assets" / "images"
@@ -127,24 +130,39 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     st.html('<div class="section-title">Assigned Rehabilitation Modules</div>')
 
     with st.container():
-        st.html(
-                    f"""
-                    <div class="exercise-card">
-                        <div class="card-img-wrapper">
-                            {exercise1_image}
-                            <span class="tag tag-primary">Module 0 • ROM Estimation</span>
-                                
-                        </div>
-                        <div class="card-body">
-                            <h3>Update ROM</h3>
-                            <p>Feeling like you're improving? Test and update your ROM here!</p>
-                            <div class="card-meta">
-                                <span>🎯 Target: ROM Estimation</span>
-                            </div>
+        if (column is not None for column in rom):
+            st.html(
+                f"""
+                <div class="exercise-card">                            
+                    <div class="card-body">
+                        <h3>Measure your Range of Motion</h3>
+                        <p>It seems like you have not initialize your Range of Motion yet. Start now to get tailored prescription!</p>
+                        <div class="card-meta">
+                            <span>🎯 Target: ROM Estimation</span>
                         </div>
                     </div>
-                    """
-                )
+                </div>
+                """
+            )
+        else:
+            st.html(
+                        f"""
+                        <div class="exercise-card">
+                            <div class="card-img-wrapper">
+                                {exercise1_image}
+                                <span class="tag tag-primary">Module 0 • ROM Estimation</span>
+                                    
+                            </div>
+                            <div class="card-body">
+                                <h3>Update ROM</h3>
+                                <p>Feeling like you're improving? Test and update your ROM here!</p>
+                                <div class="card-meta">
+                                    <span>🎯 Target: ROM Estimation</span>
+                                </div>
+                            </div>
+                        </div>
+                        """
+                    )
         if st.button("Start ROM Test", key="btn_rom", use_container_width=True):
                     st.switch_page("view/rom_estimation.py")
     
