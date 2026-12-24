@@ -88,6 +88,26 @@ def update_patient_referral_code(user_id, referral_code):
         cursor.close()
         conn.close()
 
+def get_rom(patient_id):
+    conn = init_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            """
+            SELECT * FROM rom
+            WHERE patient_id = ?
+            """,
+            (patient_id,)
+        )
+
+        rom = cursor.fetchone()
+        return rom
+
+    finally:
+        cursor.close()
+        conn.close() 
+
 def update_rom(patient_id, rom_result):
     conn = init_connection()
     cursor = conn.cursor()

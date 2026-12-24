@@ -152,7 +152,7 @@ if login_button:
         # Administrator
         if user["role_id"] == 1:
 
-            st.switch_page("view/dashboard.py")
+            st.switch_page("view/overview_dashboard.py")
 
         # Patient
         else:

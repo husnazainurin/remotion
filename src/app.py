@@ -24,7 +24,7 @@ logIn_page = st.Page(
 signUp_page = st.Page("view/signUp.py", title="Sign Up", visibility="hidden")
 faqs_page = st.Page("view/faqs.py", title="FAQs", icon=":material/help:")
 dashboard_page = st.Page(
-    "view/dashboard.py",
+    "view/overview_dashboard.py",
     title="Dashboard",
     icon=":material/dashboard:",
     visibility="visible" if is_therapist else "hidden",

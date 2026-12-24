@@ -33,12 +33,12 @@
     margin-bottom: 2.25rem;
 }
 
-.KPI-text{
-    color: #000000;
+.KPI-text {
+    color: #000000 !important;
     font-size: xx-large;
 }
 
-.KPI-caption{
-    color  : var(--text-muted);
+.KPI-caption {
+    color: #000000 !important;
     font-size: medium;
 }
