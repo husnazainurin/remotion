@@ -11,6 +11,8 @@ from services.permissions import PATIENT, require_role
 
 user = require_role([PATIENT])
 
+st.session_state['patient_info'] = get_patient_info(st.session_state['user']['user_id'])
+
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 IMAGE_DIR = ROOT_DIR/ "assets" / "images"
 
@@ -97,9 +99,8 @@ if "user" in st.session_state and st.session_state["user"] is not None:
 
     user = st.session_state["user"]
 
-    patient_info = get_patient_info(user['user_id'])
 
-    if patient_info['therapist_id'] is not None:
+    if st.session_state['patient_info']['therapist_id'] is not None:
         care_mode = "Therapist-Supervised"  
     else :
         care_mode = "Independent Home Rehab"
@@ -112,9 +113,8 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             <div class="profile-header">
                 <div class="profile-identity">
                     <div class="hero-text">
-                        <h1>{patient_info['patient_name']}</h1>
+                        <h1>{st.session_state['patient_info']['patient_name']}</h1>
                         <p>Welcome to ReMOTION! Review your care setup and select a rehabilitation module below.</p>
-                        <span>Current ROM: {patient_info['rom']}</span>
                     </div>
                 </div>
                 
@@ -200,9 +200,9 @@ if "user" in st.session_state and st.session_state["user"] is not None:
     therapist_col, privacy_col = st.columns([3, 2], gap="large")
 
     with therapist_col:
-        if patient_info['therapist_id']:
-            safe_therapist_name = html.escape(str(patient_info["therapist_name"]))
-            safe_ref_code = html.escape(str(patient_info["referral_code"]))
+        if st.session_state['patient_info']['therapist_id']:
+            safe_therapist_name = html.escape(str(st.session_state['patient_info']["therapist_name"]))
+            safe_ref_code = html.escape(str(st.session_state['patient_info']["referral_code"]))
             st.html(
                 f"""
                 <div class="info-card">

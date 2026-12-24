@@ -1,10 +1,10 @@
-import time
 import sys
 from pathlib import Path
 import streamlit as st
-from streamlit_webrtc import webrtc_streamer
 import cv2
 import numpy as np
+import numpy as np
+from database.patients import update_rom, get_patient_id
 
 from pathlib import Path
 import sys
@@ -24,7 +24,62 @@ st.set_page_config(
 from src.services.permissions import PATIENT, require_role
 
 # Role authentication
-# user = require_role([PATIENT])
+user = require_role([PATIENT])
+
+
+def estimate_rom(flexion, extension):
+    # MediaPipe 21 hand landmark triplets: (point_a, joint_vertex, point_c)
+    JOINT_LANDMARKS = {
+        "thumb": {
+            "MCP": (1, 2, 3),
+            "IP": (2, 3, 4),
+        },
+        "index": {
+            "MCP": (0, 5, 6),
+            "PIP": (5, 6, 7),
+            "DIP": (6, 7, 8),
+        },
+        "middle": {
+            "MCP": (0, 9, 10),
+            "PIP": (9, 10, 11),
+            "DIP": (10, 11, 12),
+        },
+        "ring": {
+            "MCP": (0, 13, 14),
+            "PIP": (13, 14, 15),
+            "DIP": (14, 15, 16),
+        },
+        "pinky": {
+            "MCP": (0, 17, 18),
+            "PIP": (17, 18, 19),
+            "DIP": (18, 19, 20),
+        },
+    }
+
+    def calc_angle(landmarks, a_idx, b_idx, c_idx):
+        a = np.array([landmarks[a_idx].x, landmarks[a_idx].y, landmarks[a_idx].z])
+        b = np.array([landmarks[b_idx].x, landmarks[b_idx].y, landmarks[b_idx].z])
+        c = np.array([landmarks[c_idx].x, landmarks[c_idx].y, landmarks[c_idx].z])
+
+        # Consecutive vectors: V_{a->b} and V_{b->c} (e.g., V_{MCP->PIP} and V_{PIP->DIP})
+        v_ab = b - a
+        v_bc = c - b
+
+        cosine_angle = np.dot(v_ab, v_bc) / (np.linalg.norm(v_ab) * np.linalg.norm(v_bc) + 1e-8)
+        return np.degrees(np.arccos(np.clip(cosine_angle, -1.0, 1.0)))
+
+    rom = {}
+
+    for finger, joints in JOINT_LANDMARKS.items():
+        rom[finger] = {}
+        for joint_name, (a_idx, b_idx, c_idx) in joints.items():
+            flexion_angle = calc_angle(flexion, a_idx, b_idx, c_idx)
+            extension_angle = calc_angle(extension, a_idx, b_idx, c_idx)
+
+            rom_angle = abs(flexion_angle - extension_angle)
+            rom[finger][joint_name] = round(float(rom_angle), 2)
+
+    return rom
 
 
 def load_css(file_name: str):
@@ -124,10 +179,31 @@ with camera_col:
             st.session_state["extension_lm"] = None
             st.rerun()
 
+    if st.session_state['flexion_lm'] is not None and st.session_state['extension_lm'] is not None:
+        rom = estimate_rom(st.session_state["flexion_lm"], st.session_state["extension_lm"])
+        finish_button = st.button('Finish', width = 'stretch')
 
-    finish_button = st.button('Finish', width = 'stretch')
+        if finish_button:
+            
 
-    
+            st.markdown(
+                f"""
+            | Finger | MCP (°) | PIP (°) | DIP/IP (°) |
+            | :--- | :---: | :---: | :---: |
+            | Index | {rom['index']['MCP']} | {rom['index']['PIP']} | {rom['index']['DIP']} |
+            | Middle | {rom['middle']['MCP']} | {rom['middle']['PIP']} | {rom['middle']['DIP']} |
+            | Ring | {rom['ring']['MCP']} | {rom['ring']['PIP']} | {rom['ring']['DIP']} |
+            | Pinky | {rom['pinky']['MCP']} | {rom['pinky']['PIP']} | {rom['pinky']['DIP']} |
+            | Thumb | {rom['thumb']['MCP']} | - | {rom['thumb']['IP']} |
+            """
+            )
+
+
+        save_button = st.button('Save Result', width = 'stretch')
+        if save_button:
+            update_rom(st.session_state['patient_info']['patient_id'], rom)
+            st.write('Successfully updated.')
+
 
 
 
