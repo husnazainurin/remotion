@@ -1,0 +1,9 @@
+﻿streamlit
+google-genai
+streamlit-webrtc
+opencv-python-headless
+mediapipe
+numpy
+joblib
+scikit-learn
+pyodbc
