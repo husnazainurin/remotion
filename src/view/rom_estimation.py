@@ -18,7 +18,12 @@ st.set_page_config(
 )
 
 # Role authentication
-user = require_role([PATIENT])
+# user = require_role([PATIENT])
+
+
+@st.cache_resource
+def get_landmarker():
+    return HandLandmarkerProcessor()
 
 
 def load_css(file_name: str):

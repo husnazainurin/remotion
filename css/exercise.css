@@ -23,6 +23,27 @@
     transform: translateX(-2px);
 }
 
+.st-key-save_btn button[kind="secondary"] {
+    background: linear-gradient(135deg, var(--primary) 0%, #8387F5 100%);
+    color: #13131D;
+    border: none;
+    width: 100%;
+    border-radius: var(--radius-medium);
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 20px rgba(148, 152, 255, 0.25);
+    transition: all 0.2s ease;
+}
+
+.st-key-save_btn button:hover {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%) !important;
+    border-color: var(--primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 18px rgba(148, 152, 255, 0.35) !important;
+    transform: translateY(-2px);
+}
+
 
 .studio-badge {
     display: inline-flex;
@@ -162,9 +183,9 @@
 
 
 [data-testid="stCameraInput"] video,
-    [data-testid="stCameraInput"] img {
-        transform: scaleX(-1);
-    }
+[data-testid="stCameraInput"] img {
+    transform: scaleX(-1);
+}
 
 .live-indicator {
     width: 9px;

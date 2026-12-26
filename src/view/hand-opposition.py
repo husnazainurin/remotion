@@ -4,22 +4,28 @@ import time
 from pathlib import Path
 
 import cv2
-import joblib
-import numpy as np
 import streamlit as st
 from streamlit_webrtc import VideoProcessorBase, webrtc_streamer
+from datetime import datetime
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
 from assets.model.landmarker import HandLandmarkerProcessor
 from assets.model.opposition_recognizer import OppositionGestureProcessor
+from database.patients import save_session, save_opposition
+from services.permissions import PATIENT, require_role
+
+
+user = require_role([PATIENT])
 
 st.set_page_config(
     page_title="Hand Opposition | ReMOTION",
     layout="wide",
 )
 
-ROOT_DIR = Path(__file__).resolve().parents[2]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+
 
 
 def load_css(file_name):
@@ -362,8 +368,35 @@ with camera_col:
             </div>
             """
         )
+        return history
 
-    render_score_summary()
+    history = render_score_summary()
+
+    save_btn = st.button('Save Sessions', key = 'save_btn', width = 'stretch')
+
+    if save_btn:
+
+        for session in history:
+            session_id = save_session(
+                patient_id = st.session_state['patient_info']['patient_id'], 
+                exercise_id = 2, 
+                hand_side = 'right', 
+                duration_seconds = 30, 
+                date = datetime.now()
+                )
+
+            save_opposition(session_id = session_id, 
+                index_count= session['counts']['Index'],
+                middle_count= session['counts']['Middle'],
+                ring_count= session['counts']['Ring'],
+                pinky_count= session['counts']['Pinky'],
+                avg_score= session['average_score']
+            )
+
+            st.success('Successfully saved you sessions!')
+
+            st.session_state.pop("session_history", None)
+
 
 
 with guide_col:
