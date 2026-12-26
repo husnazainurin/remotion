@@ -65,7 +65,7 @@ def estimate_rom(flexion, extension):
         v_ab = b - a
         v_bc = c - b
 
-        cosine_angle = np.dot(v_ab, v_bc) / (np.linalg.norm(v_ab) * np.linalg.norm(v_bc) + 1e-8)
+        cosine_angle = np.dot(v_ab, v_bc) / (np.linalg.norm(v_ab) * np.linalg.norm(v_bc))
         return np.degrees(np.arccos(np.clip(cosine_angle, -1.0, 1.0)))
 
     rom = {}

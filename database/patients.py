@@ -177,7 +177,7 @@ def update_rom(patient_id, rom_result):
         conn.close()
 
 
-def add_feedback(patient_id, session_datetime, feedback):
+def add_feedback(patient_id, date, feedback):
     conn = init_connection()
     cursor = conn.cursor()
     try:
@@ -185,9 +185,9 @@ def add_feedback(patient_id, session_datetime, feedback):
             """
             UPDATE sessions
             SET feedback = ?
-            WHERE patient_id = ? AND session_datetime = ?
+            WHERE patient_id = ? AND date = ?
             """,
-            (feedback, patient_id, session_datetime),
+            (feedback, patient_id, date),
         )
         conn.commit()
         return cursor.rowcount > 0
@@ -217,6 +217,24 @@ def get_patient_feedback(patient_id):
             for row in rows
             if row[1]
         ]
+    finally:
+        cursor.close()
+        conn.close()
+
+        
+def save_session(patient_id, exercise_id, hand_side, duration_seconds, date):
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO sessions (patient_id, exercise_id, hand_side, duration_seconds, date)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (patient_id, exercise_id, hand_side, duration_seconds, date),
+        )
+        conn.commit()
+        return cursor.rowcount > 0
     finally:
         cursor.close()
         conn.close()
