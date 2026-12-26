@@ -58,6 +58,9 @@ log_out_page = st.Page(
 dashboard_page = st.Page("view/overview_dashboard.py", title="Dashboard", visibility="visible" if (is_logged_in and is_therapist) else "hidden")
 report = st.Page("view/individual_report.py", title="Report", visibility = 'hidden')
 
+bubble = st.Page("view/bubble_pop.py", title="Bubble Pop Game", icon="🫧", visibility="visible" if (is_logged_in and not is_therapist) else "hidden")
+balloon = st.Page("view/balloon_pump.py", title="Balloon Pump Game", icon="🎈", visibility="visible" if (is_logged_in and not is_therapist) else "hidden")
+
 pg = st.navigation(
     [
         home_page,
@@ -70,7 +73,9 @@ pg = st.navigation(
         hand_opposition_page,
         rom_estimation_page,
         faqs_page,
-        log_out_page
+        log_out_page,
+        bubble,
+        balloon
     ],
     position="top",
 )
