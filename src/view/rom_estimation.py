@@ -1,20 +1,19 @@
 import sys
 from pathlib import Path
+import streamlit as st
+import cv2
+import numpy as np
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import cv2
-import numpy as np
-import streamlit as st
-
-from assets.model.landmarker import HandLandmarkerProcessor
 from database.patients import update_rom
+from assets.model.landmarker import HandLandmarkerProcessor
 from src.services.permissions import PATIENT, require_role
 
 st.set_page_config(
-    page_title="Hand Strengthening | ReMOTION",
+    page_title="Index & Pinky ROM | ReMOTION",
     layout="wide",
 )
 
@@ -27,61 +26,6 @@ def get_landmarker():
     return HandLandmarkerProcessor()
 
 
-def estimate_rom(flexion, extension):
-    # MediaPipe 21 hand landmark triplets: (point_a, joint_vertex, point_c)
-    JOINT_LANDMARKS = {
-        "thumb": {
-            "MCP": (1, 2, 3),
-            "IP": (2, 3, 4),
-        },
-        "index": {
-            "MCP": (0, 5, 6),
-            "PIP": (5, 6, 7),
-            "DIP": (6, 7, 8),
-        },
-        "middle": {
-            "MCP": (0, 9, 10),
-            "PIP": (9, 10, 11),
-            "DIP": (10, 11, 12),
-        },
-        "ring": {
-            "MCP": (0, 13, 14),
-            "PIP": (13, 14, 15),
-            "DIP": (14, 15, 16),
-        },
-        "pinky": {
-            "MCP": (0, 17, 18),
-            "PIP": (17, 18, 19),
-            "DIP": (18, 19, 20),
-        },
-    }
-
-    def calc_angle(landmarks, a_idx, b_idx, c_idx):
-        a = np.array([landmarks[a_idx].x, landmarks[a_idx].y, landmarks[a_idx].z])
-        b = np.array([landmarks[b_idx].x, landmarks[b_idx].y, landmarks[b_idx].z])
-        c = np.array([landmarks[c_idx].x, landmarks[c_idx].y, landmarks[c_idx].z])
-
-        v_ab = b - a
-        v_bc = c - b
-
-        denom = np.linalg.norm(v_ab) * np.linalg.norm(v_bc)
-        if denom < 1e-6:
-            return 0.0
-
-        cosine_angle = np.dot(v_ab, v_bc) / denom
-        return np.degrees(np.arccos(np.clip(cosine_angle, -1.0, 1.0)))
-
-    rom = {}
-    for finger, joints in JOINT_LANDMARKS.items():
-        rom[finger] = {}
-        for joint_name, (a_idx, b_idx, c_idx) in joints.items():
-            flexion_angle = calc_angle(flexion, a_idx, b_idx, c_idx)
-            extension_angle = calc_angle(extension, a_idx, b_idx, c_idx)
-            rom[finger][joint_name] = round(float(abs(flexion_angle - extension_angle)), 2)
-
-    return rom
-
-
 def load_css(file_name: str):
     css_path = ROOT_DIR / "css" / file_name
     if css_path.exists():
@@ -92,23 +36,146 @@ load_css("profile.css")
 load_css("exercise.css")
 load_css("theme.css")
 
-# Initialize session state
-for key in ("flexion_img", "flexion_lm", "extension_img", "extension_lm", "show_results"):
-    if key not in st.session_state:
-        st.session_state[key] = None
+# ---------------------------------------------------------
+# 1. Hand Orientation Check (Front, Radial, or Ulnar)
+# ---------------------------------------------------------
+def detect_hand_orientation(world_landmarks, handedness: str = "Right") -> str:
+    wrist = np.array([world_landmarks[0].x, world_landmarks[0].y, world_landmarks[0].z])
+    idx_mcp = np.array([world_landmarks[5].x, world_landmarks[5].y, world_landmarks[5].z])
+    pnk_mcp = np.array([world_landmarks[17].x, world_landmarks[17].y, world_landmarks[17].z])
+
+    knuckle_vec = pnk_mcp - idx_mcp
+    dx = abs(knuckle_vec[0])
+    dz = abs(knuckle_vec[2])
+
+    # Stricter side-profile check: require a clean ~80°–90° turn
+    if dz > dx * 2.0:
+        return "radial" if idx_mcp[2] < pnk_mcp[2] else "ulnar"
+
+    # Flat view check
+    normal = np.cross(idx_mcp - wrist, pnk_mcp - wrist)
+    if handedness.lower() == "left":
+        normal = -normal
+
+    return "front" if normal[2] < 0 else "upper"
+
+# ---------------------------------------------------------
+# 1. Hand Orientation Check (Front, Radial, or Ulnar)
+# ---------------------------------------------------------
+def estimate_index_pinky_rom(captures: dict) -> dict:
+    JOINT_LANDMARKS = {
+        "index": {
+            "MCP": (0, 5, 6),
+            "PIP": (5, 6, 7),
+            "DIP": (6, 7, 8),
+        },
+        "pinky": {
+            "MCP": (0, 17, 18),
+            "PIP": (17, 18, 19),
+            "DIP": (18, 19, 20),
+        },
+    }
+
+    # Anatomical offset compensating for MediaPipe's wrist-to-knuckle (0->5/17) angle
+    ANATOMICAL_OFFSET = {
+        "MCP": 18.0,
+        "PIP": 0.0,
+        "DIP": 0.0,
+    }
+
+    def calc_angle_2d(cap_entry: dict, a_idx: int, b_idx: int, c_idx: int) -> float:
+        lms = cap_entry["img_lm"]
+        w, h = cap_entry["shape"]
+
+        a = np.array([lms[a_idx].x * w, lms[a_idx].y * h], dtype=np.float64)
+        b = np.array([lms[b_idx].x * w, lms[b_idx].y * h], dtype=np.float64)
+        c = np.array([lms[c_idx].x * w, lms[c_idx].y * h], dtype=np.float64)
+
+        v_ab = b - a
+        v_bc = c - b
+        norm_product = np.linalg.norm(v_ab) * np.linalg.norm(v_bc)
+        if norm_product < 1e-8:
+            return 0.0
+
+        cosine_angle = np.dot(v_ab, v_bc) / norm_product
+        return float(np.degrees(np.arccos(np.clip(cosine_angle, -1.0, 1.0))))
+
+    ext_cap = captures["ext_front"]
+    hook_rad = captures["hook_radial"]
+    hook_uln = captures["hook_ulnar"]
+    str_rad = captures["straight_radial"]
+    str_uln = captures["straight_ulnar"]
+
+    rom = {}
+    for finger, joints in JOINT_LANDMARKS.items():
+        rom[finger] = {}
+        for joint_name, (a_idx, b_idx, c_idx) in joints.items():
+            ext_angle = calc_angle_2d(ext_cap, a_idx, b_idx, c_idx)
+
+            if finger == "index":
+                source_cap = str_rad if joint_name == "MCP" else hook_rad
+            else:
+                source_cap = str_uln if joint_name == "MCP" else hook_uln
+
+            flex_angle = calc_angle_2d(source_cap, a_idx, b_idx, c_idx)
+            calibrated_rom = abs(flex_angle - ext_angle) + ANATOMICAL_OFFSET[joint_name]
+            rom[finger][joint_name] = round(float(calibrated_rom), 2)
+
+    return rom
 
 
-# Hero Banner
+# ---------------------------------------------------------
+# 3. Simplified 5-Step Capture Protocol
+# ---------------------------------------------------------
+CAPTURE_STEPS = [
+    {
+        "key": "ext_front",
+        "title": "1. Straight Hand — Front View (0° Baseline)",
+        "expected_view": "front",
+        "instruction": "Face your open palm toward the camera with all fingers completely straight.",
+    },
+    {
+        "key": "hook_radial",
+        "title": "2. Index Hook Fist — Thumb Side (Index PIP & DIP)",
+        "expected_view": "radial",
+        "instruction": "Turn your THUMB side toward the camera. Keep base knuckles straight and curl only the middle & tip joints like a hook.",
+    },
+    {
+        "key": "straight_radial",
+        "title": "3. Index Tabletop — Thumb Side (Index MCP)",
+        "expected_view": "radial",
+        "instruction": "Turn your THUMB side toward the camera. Keep fingers straight and bend only your base knuckle down at ~90°.",
+    },
+    {
+        "key": "hook_ulnar",
+        "title": "4. Pinky Hook Fist — Pinky Side (Pinky PIP & DIP)",
+        "expected_view": "ulnar",
+        "instruction": "Turn your PINKY side toward the camera. Keep base knuckles straight and curl only the middle & tip joints like a hook.",
+    },
+    {
+        "key": "straight_ulnar",
+        "title": "5. Pinky Tabletop — Pinky Side (Pinky MCP)",
+        "expected_view": "ulnar",
+        "instruction": "Turn your PINKY side toward the camera. Keep fingers straight and bend only your base knuckle down at ~90°.",
+    },
+]
+
+if "rom_captures" not in st.session_state:
+    st.session_state["rom_captures"] = {
+        step["key"]: {"img": None, "img_lm": None, "shape": None, "source_view": None}
+        for step in CAPTURE_STEPS
+    }
+
 st.html(
     """
     <div class="exercise-hero">
         <div class="exercise-hero-content">
             <div class="hero-main">
                 <div class="hero-eyebrow">
-                    <span class="module-pill">✦ Your ROM Update</span>
+                    <span class="module-pill">✦ Focused ROM Assessment</span>
                 </div>
-                <h1>ROM Estimator</h1>
-                <p>Follow the instructions below.</p>
+                <h1>Index &amp; Pinky ROM Estimator</h1>
+                <p>Capture clear side-profile angles of your outer fingers for fast, occlusion-free ROM tracking.</p>
             </div>
         </div>
     </div>
@@ -118,93 +185,88 @@ st.html(
 camera_col, guide_col = st.columns([7, 5], gap="large")
 
 with camera_col:
-    st.html(
-        """
-        <div class="studio-header" style="flex-wrap: wrap;">
-            <div class="studio-title">
-                <span class="live-indicator"></span>
-                <span>Live Hand-Landmark Camera Feed</span>
-            </div>
-            <span class="studio-hint">Click <strong>START</strong> below to activate</span>
-            <div class="studio-title" style="flex-basis: 100%; width: 100%; margin-top: 0.5rem;">
-            </div>
-        </div>
-        """
+    landmarker = HandLandmarkerProcessor()
+
+    completed_count = sum(
+        1 for step in CAPTURE_STEPS if st.session_state["rom_captures"][step["key"]]["img_lm"] is not None
+    )
+    st.progress(
+        completed_count / len(CAPTURE_STEPS),
+        text=f"Completed {completed_count} of {len(CAPTURE_STEPS)} poses",
     )
 
-    landmarker = get_landmarker()
+    for step in CAPTURE_STEPS:
+        k = step["key"]
+        cap_data = st.session_state["rom_captures"][k]
+        is_done = cap_data["img_lm"] is not None
+        status_icon = "✅" if is_done else "📸"
 
-    # 1. Flexion capture
-    if st.session_state["flexion_img"] is None:
-        flexion_photo = st.camera_input("Capture Flexion (Closed Fist)", key="flexion_cam")
-        if flexion_photo is not None:
-            file_bytes = np.asarray(bytearray(flexion_photo.read()), dtype=np.uint8)
-            flexion_img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+        with st.expander(f"{status_icon} {step['title']}", expanded=not is_done):
+            st.info(step["instruction"])
 
-            process_flexion, lm_flexion = landmarker.process_frame(frame=flexion_img)
+            if not is_done:
+                photo = st.camera_input(step["title"], key=f"cam_{k}")
+                if photo is not None:
+                    file_bytes = np.asarray(bytearray(photo.read()), dtype=np.uint8)
+                    img_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+                    h, w = img_bgr.shape[:2]
 
-            if lm_flexion.hand_landmarks:
-                hand_lms = lm_flexion.hand_landmarks[0]
-                st.session_state["flexion_img"] = cv2.cvtColor(process_flexion, cv2.COLOR_BGR2RGB)
-                st.session_state["flexion_lm"] = hand_lms
-                st.rerun()
+                    processed_bgr, result = landmarker.process_frame(frame=img_bgr)
+                    image_lms = getattr(result, "hand_landmarks", None)
+                    world_lms = getattr(result, "hand_world_landmarks", None)
+
+                    if image_lms and len(image_lms) > 0:
+                        detected_view = step["expected_view"]
+                        if world_lms and len(world_lms) > 0:
+                            handedness = (
+                                result.handedness[0][0].category_name
+                                if getattr(result, "handedness", None)
+                                else "Right"
+                            )
+                            detected_view = detect_hand_orientation(world_lms[0], handedness)
+
+                        if detected_view != step["expected_view"]:
+                            st.warning(
+                                f"Detected **{detected_view}** view, but this step needs **{step['expected_view']}**. "
+                                "Please turn your hand as instructed and retake."
+                            )
+                        else:
+                            st.session_state["rom_captures"][k] = {
+                                "img": cv2.cvtColor(processed_bgr, cv2.COLOR_BGR2RGB),
+                                "img_lm": image_lms[0],
+                                "shape": (w, h),
+                                "source_view": detected_view,
+                            }
+                            st.rerun()
+                    else:
+                        st.error("No hand detected. Ensure good lighting and keep your full hand in frame.")
             else:
-                st.warning("No hand detected. Please capture again.")
-    else:
-        st.image(st.session_state["flexion_img"], caption="Flexion Captured")
-        if st.button("Retake Flexion", width="stretch"):
-            st.session_state["flexion_img"] = None
-            st.session_state["flexion_lm"] = None
-            st.session_state["show_results"] = None
-            st.rerun()
+                st.image(cap_data["img"], caption=f"{step['title']} (Verified: {cap_data['source_view']})")
+                if st.button(f"Retake {step['title']}", key=f"retake_{k}", use_container_width=True):
+                    st.session_state["rom_captures"][k] = {
+                        "img": None,
+                        "img_lm": None,
+                        "shape": None,
+                        "source_view": None,
+                    }
+                    st.rerun()
 
-    # 2. Extension capture
-    if st.session_state["extension_img"] is None:
-        extension_photo = st.camera_input("Capture Extension (Open Hand)", key="extension_cam")
-        if extension_photo is not None:
-            file_bytes = np.asarray(bytearray(extension_photo.read()), dtype=np.uint8)
-            extension_img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+    if completed_count == len(CAPTURE_STEPS):
+        rom = estimate_index_pinky_rom(st.session_state["rom_captures"])
 
-            process_extension, lm_extension = landmarker.process_frame(frame=extension_img)
-
-            if lm_extension.hand_landmarks:
-                hand_lms = lm_extension.hand_landmarks[0]
-                st.session_state["extension_img"] = cv2.cvtColor(process_extension, cv2.COLOR_BGR2RGB)
-                st.session_state["extension_lm"] = hand_lms
-                st.rerun()
-            else:
-                st.warning("No hand detected. Please capture again.")
-    else:
-        st.image(st.session_state["extension_img"], caption="Extension Captured")
-        if st.button("Retake Extension", width="stretch"):
-            st.session_state["extension_img"] = None
-            st.session_state["extension_lm"] = None
-            st.session_state["show_results"] = None
-            st.rerun()
-
-    if st.session_state["flexion_lm"] is not None and st.session_state["extension_lm"] is not None:
-        rom = estimate_rom(st.session_state["flexion_lm"], st.session_state["extension_lm"])
-
-        if st.button("Finish", width="stretch"):
-            st.session_state["show_results"] = True
-
-        if st.session_state["show_results"]:
+        if st.button("Finish & View ROM", use_container_width=True):
             st.markdown(
                 f"""
-| Finger | MCP (°) | PIP (°) | DIP/IP (°) |
-| :--- | :---: | :---: | :---: |
-| Index | {rom['index']['MCP']} | {rom['index']['PIP']} | {rom['index']['DIP']} |
-| Middle | {rom['middle']['MCP']} | {rom['middle']['PIP']} | {rom['middle']['DIP']} |
-| Ring | {rom['ring']['MCP']} | {rom['ring']['PIP']} | {rom['ring']['DIP']} |
-| Pinky | {rom['pinky']['MCP']} | {rom['pinky']['PIP']} | {rom['pinky']['DIP']} |
-| Thumb | {rom['thumb']['MCP']} | - | {rom['thumb']['IP']} |
-"""
+                | Finger | MCP (°) | PIP (°) | DIP (°) |
+                | :--- | :---: | :---: | :---: |
+                | **Index** | {rom['index']['MCP']} | {rom['index']['PIP']} | {rom['index']['DIP']} |
+                | **Pinky** | {rom['pinky']['MCP']} | {rom['pinky']['PIP']} | {rom['pinky']['DIP']} |
+                """
             )
 
-        if st.button("Save Result", width="stretch"):
+        if st.button("Save Result", use_container_width=True):
             update_rom(st.session_state["patient_info"]["patient_id"], rom)
-            st.success("Successfully updated.")
-
+            st.success("Successfully updated Index & Pinky ROM.")
 
 with guide_col:
     st.html(
@@ -213,56 +275,33 @@ with guide_col:
             <div class="info-card-header">
                 <span class="info-icon info-icon-primary">📋</span>
                 <div>
-                    <h4>Exercise Form Guide</h4>
-                    <span class="info-subtitle">Perform slowly with controlled tension</span>
+                    <h4>Quick 5-Step Guide</h4>
+                    <span class="info-subtitle">Index &amp; Pinky Outer-Edge Tracking</span>
                 </div>
             </div>
-
             <div class="step-list">
                 <div class="step-item">
                     <div class="step-num">1</div>
                     <div class="step-text">
-                        <strong>Wide Finger Spread</strong>
-                        <span>Open your palm facing the camera and extend all five fingers wide apart.</span>
+                        <strong>Straight Hand (0° Baseline)</strong>
+                        <span>Open your palm facing the camera with fingers completely straight.</span>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-num">2</div>
                     <div class="step-text">
-                        <strong>Controlled Curl</strong>
-                        <span>Slowly bend your fingers inward from the top joints down into a gentle, full fist.</span>
+                        <strong>Index Hook &amp; Tabletop (Thumb Side)</strong>
+                        <span>Turn your thumb side to the lens: capture a Hook Fist (PIP/DIP) and a 90° Tabletop bend (MCP).</span>
                     </div>
                 </div>
                 <div class="step-item">
                     <div class="step-num">3</div>
                     <div class="step-text">
-                        <strong>Squeeze &amp; Hold</strong>
-                        <span>Hold the closed fist without forcing past discomfort.</span>
-                    </div>
-                </div>
-                <div class="step-item">
-                    <div class="step-num">4</div>
-                    <div class="step-text">
-                        <strong>Smooth Release</strong>
-                        <span>Extend back to the starting open-hand position to complete 1 repetition.</span>
+                        <strong>Pinky Hook &amp; Tabletop (Pinky Side)</strong>
+                        <span>Turn your pinky side to the lens: capture a Hook Fist (PIP/DIP) and a 90° Tabletop bend (MCP).</span>
                     </div>
                 </div>
             </div>
-        </div>
-        """
-    )
-
-    st.html(
-        """
-        <div class="info-card" style="margin-top: 1.25rem;">
-            <div class="info-card-header">
-                <span class="info-icon info-icon-secondary">🔒</span>
-                <div>
-                    <h4>Local Webcam Privacy</h4>
-                    <span class="info-subtitle">Zero Video Recording</span>
-                </div>
-            </div>
-            <p>Your webcam feed is processed locally in real time for hand-landmark tracking and is <strong>not</strong> stored as video. Only quantitative exercise scores and repetitions are saved.</p>
         </div>
         """
     )

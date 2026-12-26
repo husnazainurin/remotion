@@ -26,6 +26,8 @@ class FlexionVideoProcessor(VideoProcessorBase):
         self.timer_stopped = False
         self.finished = False
 
+    
+
     def get_values(self) -> dict:
         with self._lock:
             return {
