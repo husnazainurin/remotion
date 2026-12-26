@@ -1,30 +1,30 @@
 import sys
 from pathlib import Path
-import streamlit as st
-import cv2
-import numpy as np
-import numpy as np
-from database.patients import update_rom, get_patient_id
 
-from pathlib import Path
-import sys
-
-# Get the parent directory of the current file and add it to sys.path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
-    
+
+import cv2
+import numpy as np
+import streamlit as st
+
 from assets.model.landmarker import HandLandmarkerProcessor
+from database.patients import update_rom
+from src.services.permissions import PATIENT, require_role
 
 st.set_page_config(
     page_title="Hand Strengthening | ReMOTION",
     layout="wide",
 )
 
-from src.services.permissions import PATIENT, require_role
-
 # Role authentication
-user = require_role([PATIENT])
+# user = require_role([PATIENT])
+
+
+@st.cache_resource
+def get_landmarker():
+    return HandLandmarkerProcessor()
 
 
 def estimate_rom(flexion, extension):
@@ -61,23 +61,23 @@ def estimate_rom(flexion, extension):
         b = np.array([landmarks[b_idx].x, landmarks[b_idx].y, landmarks[b_idx].z])
         c = np.array([landmarks[c_idx].x, landmarks[c_idx].y, landmarks[c_idx].z])
 
-        # Consecutive vectors: V_{a->b} and V_{b->c} (e.g., V_{MCP->PIP} and V_{PIP->DIP})
         v_ab = b - a
         v_bc = c - b
 
-        cosine_angle = np.dot(v_ab, v_bc) / (np.linalg.norm(v_ab) * np.linalg.norm(v_bc))
+        denom = np.linalg.norm(v_ab) * np.linalg.norm(v_bc)
+        if denom < 1e-6:
+            return 0.0
+
+        cosine_angle = np.dot(v_ab, v_bc) / denom
         return np.degrees(np.arccos(np.clip(cosine_angle, -1.0, 1.0)))
 
     rom = {}
-
     for finger, joints in JOINT_LANDMARKS.items():
         rom[finger] = {}
         for joint_name, (a_idx, b_idx, c_idx) in joints.items():
             flexion_angle = calc_angle(flexion, a_idx, b_idx, c_idx)
             extension_angle = calc_angle(extension, a_idx, b_idx, c_idx)
-
-            rom_angle = abs(flexion_angle - extension_angle)
-            rom[finger][joint_name] = round(float(rom_angle), 2)
+            rom[finger][joint_name] = round(float(abs(flexion_angle - extension_angle)), 2)
 
     return rom
 
@@ -93,7 +93,7 @@ load_css("exercise.css")
 load_css("theme.css")
 
 # Initialize session state
-for key in ("flexion_img", "flexion_lm", "extension_img", "extension_lm", "finish_capture"):
+for key in ("flexion_img", "flexion_lm", "extension_img", "extension_lm", "show_results"):
     if key not in st.session_state:
         st.session_state[key] = None
 
@@ -132,9 +132,7 @@ with camera_col:
         """
     )
 
-    landmark_placeholder = st.empty()
-
-    landmarker = HandLandmarkerProcessor()  # Added ()
+    landmarker = get_landmarker()
 
     # 1. Flexion capture
     if st.session_state["flexion_img"] is None:
@@ -143,19 +141,21 @@ with camera_col:
             file_bytes = np.asarray(bytearray(flexion_photo.read()), dtype=np.uint8)
             flexion_img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
 
-            process_flexion, lm_flexion = landmarker.process_frame(frame=flexion_img) 
+            process_flexion, lm_flexion = landmarker.process_frame(frame=flexion_img)
 
             if lm_flexion.hand_landmarks:
+                hand_lms = lm_flexion.hand_landmarks[0]
                 st.session_state["flexion_img"] = cv2.cvtColor(process_flexion, cv2.COLOR_BGR2RGB)
-                st.session_state["flexion_lm"] = lm_flexion.hand_landmarks[0]
+                st.session_state["flexion_lm"] = hand_lms
                 st.rerun()
             else:
-                st.write("No hand detected. Please capture again.")
+                st.warning("No hand detected. Please capture again.")
     else:
         st.image(st.session_state["flexion_img"], caption="Flexion Captured")
-        if st.button("Retake Flexion", width = 'stretch'):
+        if st.button("Retake Flexion", width="stretch"):
             st.session_state["flexion_img"] = None
             st.session_state["flexion_lm"] = None
+            st.session_state["show_results"] = None
             st.rerun()
 
     # 2. Extension capture
@@ -164,47 +164,46 @@ with camera_col:
         if extension_photo is not None:
             file_bytes = np.asarray(bytearray(extension_photo.read()), dtype=np.uint8)
             extension_img = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
+
             process_extension, lm_extension = landmarker.process_frame(frame=extension_img)
 
             if lm_extension.hand_landmarks:
+                hand_lms = lm_extension.hand_landmarks[0]
                 st.session_state["extension_img"] = cv2.cvtColor(process_extension, cv2.COLOR_BGR2RGB)
-                st.session_state["extension_lm"] = lm_extension.hand_landmarks[0]
+                st.session_state["extension_lm"] = hand_lms
                 st.rerun()
             else:
-                st.write("No hand detected. Please capture again.")
+                st.warning("No hand detected. Please capture again.")
     else:
         st.image(st.session_state["extension_img"], caption="Extension Captured")
-        if st.button("Retake Extension", width = 'stretch'):
+        if st.button("Retake Extension", width="stretch"):
             st.session_state["extension_img"] = None
             st.session_state["extension_lm"] = None
+            st.session_state["show_results"] = None
             st.rerun()
 
-    if st.session_state['flexion_lm'] is not None and st.session_state['extension_lm'] is not None:
+    if st.session_state["flexion_lm"] is not None and st.session_state["extension_lm"] is not None:
         rom = estimate_rom(st.session_state["flexion_lm"], st.session_state["extension_lm"])
-        finish_button = st.button('Finish', width = 'stretch')
 
-        if finish_button:
-            
+        if st.button("Finish", width="stretch"):
+            st.session_state["show_results"] = True
 
+        if st.session_state["show_results"]:
             st.markdown(
                 f"""
-            | Finger | MCP (°) | PIP (°) | DIP/IP (°) |
-            | :--- | :---: | :---: | :---: |
-            | Index | {rom['index']['MCP']} | {rom['index']['PIP']} | {rom['index']['DIP']} |
-            | Middle | {rom['middle']['MCP']} | {rom['middle']['PIP']} | {rom['middle']['DIP']} |
-            | Ring | {rom['ring']['MCP']} | {rom['ring']['PIP']} | {rom['ring']['DIP']} |
-            | Pinky | {rom['pinky']['MCP']} | {rom['pinky']['PIP']} | {rom['pinky']['DIP']} |
-            | Thumb | {rom['thumb']['MCP']} | - | {rom['thumb']['IP']} |
-            """
+| Finger | MCP (°) | PIP (°) | DIP/IP (°) |
+| :--- | :---: | :---: | :---: |
+| Index | {rom['index']['MCP']} | {rom['index']['PIP']} | {rom['index']['DIP']} |
+| Middle | {rom['middle']['MCP']} | {rom['middle']['PIP']} | {rom['middle']['DIP']} |
+| Ring | {rom['ring']['MCP']} | {rom['ring']['PIP']} | {rom['ring']['DIP']} |
+| Pinky | {rom['pinky']['MCP']} | {rom['pinky']['PIP']} | {rom['pinky']['DIP']} |
+| Thumb | {rom['thumb']['MCP']} | - | {rom['thumb']['IP']} |
+"""
             )
 
-
-        save_button = st.button('Save Result', width = 'stretch')
-        if save_button:
-            update_rom(st.session_state['patient_info']['patient_id'], rom)
-            st.write('Successfully updated.')
-
-
+        if st.button("Save Result", width="stretch"):
+            update_rom(st.session_state["patient_info"]["patient_id"], rom)
+            st.success("Successfully updated.")
 
 
 with guide_col:

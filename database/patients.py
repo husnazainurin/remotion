@@ -228,13 +228,44 @@ def save_session(patient_id, exercise_id, hand_side, duration_seconds, date):
     try:
         cursor.execute(
             """
-            INSERT INTO sessions (patient_id, exercise_id, hand_side, duration_seconds, date)
+            INSERT INTO sessions (
+                patient_id, exercise_id, hand_side,
+                duration_seconds, date
+            )
+            OUTPUT INSERTED.session_id
             VALUES (?, ?, ?, ?, ?)
             """,
             (patient_id, exercise_id, hand_side, duration_seconds, date),
         )
+
+        session_id = cursor.fetchone()[0]
         conn.commit()
-        return cursor.rowcount > 0
+
+        return session_id
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        conn.close()
+
+    
+
+def save_opposition(session_id, index_count, middle_count, ring_count, pinky_count, avg_score):
+
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO hand_opposition_results (session_id, index_count, middle_count, ring_count, pinky_count, avg_score)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (session_id, index_count, middle_count, ring_count, pinky_count, avg_score),
+        )
+        conn.commit()
     finally:
         cursor.close()
         conn.close()
