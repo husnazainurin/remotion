@@ -119,6 +119,60 @@ def generate_referral_code(length=8):
 
 
 
+def get_leaderboard_scores():
+    """
+    Retrieve the top 6 personal best scores from dbo.balloon_score
+    and dbo.bubble_results.
+    """
+    conn = init_connection()
+    cursor = None
+
+    try:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT TOP 6
+                username,
+                MAX(score) AS best_score
+            FROM dbo.balloon_score
+            WHERE score > 0
+            GROUP BY username
+            ORDER BY best_score DESC
+            """
+        )
+        balloon_rows = cursor.fetchall()
+
+        cursor.execute(
+            """
+            SELECT TOP 6
+                username,
+                MAX(score) AS best_score
+            FROM dbo.bubble_results
+            WHERE score > 0
+            GROUP BY username
+            ORDER BY best_score DESC
+            """
+        )
+        bubble_rows = cursor.fetchall()
+
+        return {
+            "balloon": [
+                {"username": row[0], "score": int(row[1])}
+                for row in balloon_rows
+            ],
+            "bubble": [
+                {"username": row[0], "score": int(row[1])}
+                for row in bubble_rows
+            ],
+        }
+
+    finally:
+        if cursor:
+            cursor.close()
+        conn.close()
+
+
 
 def create_account(username, password, role_id, full_name, referral_code=None):
     """

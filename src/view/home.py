@@ -1,7 +1,7 @@
 import base64
 from pathlib import Path
 import streamlit as st
-
+from database.users import get_leaderboard_scores
 from view.chatbot import render_chatbot
 from css.css_loader import load_css
 
@@ -167,9 +167,135 @@ st.html(
 render_chatbot()
 
 # ============================================================
-# INTRODUCTION SECTION
+# LEADERBOARD ARENA SECTION
 # ============================================================
 
+from database.users import get_leaderboard_scores
+
+
+def build_podium_board(records):
+    if not records:
+        return '<div class="lb-empty">No scores recorded yet. Be the first to play!</div>'
+
+    # Always show slots in podium order: #2 (left), #1 (center), #3 (right)
+    podium_order = [2, 1, 3]
+    podium_html = '<div class="podium-row">'
+
+    for rank in podium_order:
+        if len(records) >= rank:
+            player = records[rank - 1]
+            username = str(player["username"])
+            score = int(player["score"])
+            initial = username[:1].upper()
+            podium_html += f"""
+                <div class="podium-card rank-{rank}">
+                    <div class="podium-badge badge-{rank}">{rank}</div>
+                    <div class="podium-avatar avatar-{rank}">{initial}</div>
+                    <div class="podium-name" title="{username}">{username}</div>
+                    <div class="podium-score">{score}</div>
+                </div>
+            """
+        else:
+            podium_html += f"""
+                <div class="podium-card rank-{rank} empty-slot">
+                    <div class="podium-badge badge-{rank}">{rank}</div>
+                    <div class="podium-avatar empty-avatar">?</div>
+                    <div class="podium-name">Open Spot</div>
+                    <div class="podium-score">—</div>
+                </div>
+            """
+    podium_html += "</div>"
+
+    # Runner-up rows (#4, #5, #6)
+    runners_html = ""
+    if len(records) > 3:
+        runners_html = '<div class="runner-list">'
+        for idx, player in enumerate(records[3:6], start=4):
+            username = str(player["username"])
+            score = int(player["score"])
+            initial = username[:1].upper()
+            runners_html += f"""
+                <div class="runner-row">
+                    <div class="runner-left">
+                        <span class="runner-rank">{idx}</span>
+                        <span class="runner-avatar">{initial}</span>
+                        <span class="runner-name">{username}</span>
+                    </div>
+                    <div class="runner-score">{score}</div>
+                </div>
+            """
+        runners_html += "</div>"
+
+    return podium_html + runners_html
+
+
+try:
+    leaderboard_data = get_leaderboard_scores()
+except Exception:
+    leaderboard_data = {"balloon": [], "bubble": []}
+
+balloon_board_html = build_podium_board(leaderboard_data["balloon"])
+bubble_board_html = build_podium_board(leaderboard_data["bubble"])
+
+st.html(
+    f"""
+    <section class="leaderboard-arena-wrap reveal" id="leaderboard">
+
+        <div class="section-label">
+            <span class="section-number">04</span>
+            <span>LEADERBOARD ARENA</span>
+        </div>
+
+        <div class="section-heading-row">
+            <div>
+                <h2 class="section-title">
+                    Top <span class="gradient-text">performers.</span>
+                </h2>
+                <p class="section-subtitle">
+                    Dare to challenge the best? Beat the clock and take the #1 spot.
+                </p>
+            </div>
+        </div>
+
+        <div class="arena-grid">
+
+            <div class="arena-panel">
+                <div class="arena-panel-header">
+                    <div class="arena-title-group">
+                        <div class="arena-icon">🎈</div>
+                        <div>
+                            <h3>Balloon Pump</h3>
+                            <p>Hand Flexion &amp; Extension</p>
+                        </div>
+                    </div>
+                    <span class="arena-pill">TOP 6</span>
+                </div>
+                {balloon_board_html}
+            </div>
+
+            <div class="arena-panel">
+                <div class="arena-panel-header">
+                    <div class="arena-title-group">
+                        <div class="arena-icon peach">🫧</div>
+                        <div>
+                            <h3>Bubble Pop</h3>
+                            <p>Thumb Opposition</p>
+                        </div>
+                    </div>
+                    <span class="arena-pill peach">TOP 6</span>
+                </div>
+                {bubble_board_html}
+            </div>
+
+        </div>
+
+    </section>
+    """
+)
+
+# ============================================================
+# INTRODUCTION SECTION
+# ============================================================
 st.html(
     """
     <section class="about-section reveal" id="about">

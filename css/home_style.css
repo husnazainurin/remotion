@@ -591,7 +591,306 @@ hr {
     letter-spacing: 0;
 }
 
+/* ------------------------------------------------------------
+8B. LEADERBOARD ARENA SECTION
+   ------------------------------------------------------------ */
 
+.leaderboard-arena-wrap {
+    padding: 3rem 0 4rem;
+    margin-bottom: 2rem;
+}
+
+.arena-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.arena-panel {
+    background:
+        linear-gradient(160deg,
+            var(--surface) 0%,
+            #F7F7FF 60%,
+            #FFF7F0 100%);
+    border: 1px solid rgba(148, 152, 255, 0.25);
+    border-radius: var(--radius-large);
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.arena-panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(45, 45, 85, 0.09);
+}
+
+.arena-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.arena-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.arena-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    background: var(--primary-light);
+}
+
+.arena-icon.peach {
+    background: var(--secondary-light);
+}
+
+.arena-title-group h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.arena-title-group p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.arena-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.arena-pill.peach {
+    background: var(--secondary-light);
+    color: #9A5B25;
+}
+
+/* Podium Row (#2 Left, #1 Center, #3 Right) */
+.podium-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.podium-card {
+    flex: 1;
+    max-width: 155px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.25rem 0.75rem 1.15rem;
+    border-radius: var(--radius-medium);
+    background: var(--surface);
+    border: 1px solid rgba(148, 152, 255, 0.22);
+    box-shadow: 0 10px 25px rgba(45, 45, 85, 0.05);
+    transition: transform 0.25s ease;
+}
+
+.podium-card:hover {
+    transform: translateY(-4px);
+}
+
+.podium-card.rank-1 {
+    padding-top: 1.65rem;
+    padding-bottom: 1.4rem;
+    background: linear-gradient(180deg, #FFFDF7 0%, #FFF5E4 100%);
+    border: 2px solid #F2C94C;
+    box-shadow: 0 16px 35px rgba(242, 201, 76, 0.22);
+}
+
+.podium-card.rank-2 {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F2F4FF 100%);
+    border-color: #B8C0E0;
+}
+
+.podium-card.rank-3 {
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF5EE 100%);
+    border-color: #E5B289;
+}
+
+.podium-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+}
+
+.badge-1 {
+    width: 44px;
+    height: 44px;
+    font-size: 1.15rem;
+    background: #F2C94C;
+    box-shadow: 0 4px 12px rgba(242, 201, 76, 0.45);
+}
+
+.badge-2 {
+    background: #C4CCE0;
+}
+
+.badge-3 {
+    background: #E09F67;
+}
+
+.podium-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #FFFFFF;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    margin-bottom: 0.6rem;
+    border: 3px solid #FFFFFF;
+    box-shadow: 0 4px 10px rgba(45, 45, 85, 0.12);
+}
+
+.avatar-1 {
+    background: linear-gradient(135deg, #F2B84B, #E09626);
+}
+
+.avatar-3 {
+    background: linear-gradient(135deg, #F5A971, #D98245);
+}
+
+.podium-name {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    max-width: 115px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+}
+
+.podium-score {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #D99B26;
+}
+
+.rank-2 .podium-score {
+    color: var(--primary-dark);
+}
+
+.rank-3 .podium-score {
+    color: #C77438;
+}
+
+/* Runner-Up List (#4, #5, #6) */
+.runner-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+}
+
+.runner-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1.1rem;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid rgba(148, 152, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(45, 45, 85, 0.03);
+    transition: transform 0.2s ease;
+}
+
+.runner-row:hover {
+    transform: translateX(4px);
+}
+
+.runner-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.runner-rank {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #F2C94C;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.runner-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.runner-name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.runner-score {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #D99B26;
+}
+
+.lb-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.podium-card.empty-slot {
+    opacity: 0.55;
+    border-style: dashed;
+}
+
+.podium-avatar.empty-avatar {
+    background: var(--border);
+    color: var(--text-muted);
+    box-shadow: none;
+}
 /* ------------------------------------------------------------
 6. ABOUT SECTION
    ------------------------------------------------------------ */
