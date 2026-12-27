@@ -43,11 +43,6 @@ hand_opposition_page = st.Page(
     visibility="hidden", 
 )
 
-rom_estimation_page = st.Page(
-    "view/rom_estimation.py",
-    title="ROM Estimation",
-    visibility="hidden", 
-)
 
 log_out_page = st.Page(
     'view/log_out.py',
@@ -71,7 +66,6 @@ pg = st.navigation(
         report,
         hand_strengthening_page,
         hand_opposition_page,
-        rom_estimation_page,
         faqs_page,
         log_out_page,
         bubble,

@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 from google import genai
 
-from database.patients import get_rom, add_feedback
+from database.patients import add_feedback
 
 
 def load_css(file_name):
@@ -25,11 +25,6 @@ def format_val(val):
         return "—"
     return f"{float(val):.1f}°"
 
-
-def get_tam(*values):
-    """Calculate Total Active Motion (sum of joint ROMs for a finger)."""
-    valid = [float(v) for v in values if v is not None and not pd.isna(v)]
-    return f"{sum(valid):.1f}°" if valid else "—"
 
 
 def make_feedback_friendly(raw_feedback: str) -> str:
@@ -120,7 +115,6 @@ if user is not None and user["role_id"] == 1:
         sessions["session_datetime"] = pd.to_datetime(sessions["session_datetime"])
         sessions = sessions.sort_values("session_datetime", ascending=False)
 
-    rom_data = get_rom(patient_id)
 
     # Profile banner
     st.html(
@@ -207,36 +201,6 @@ if user is not None and user["role_id"] == 1:
             """
         )
 
-    with col5:
-        st.html(
-            f"""
-            <div class="KPI-card" style="background-color: #ffffff; border-radius: 18px; padding: 0.75rem 1.5rem; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); margin-top: 2rem; margin-bottom: 2.25rem; height: 120px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;">
-                <div class="KPI-text" style="color: #000000 !important; font-size: xx-large; font-weight: 700; margin-bottom: 0.25rem; display: block; opacity: 1 !important;">{hand_split}</div>
-                <div class="KPI-caption" style="color: #000000 !important; font-size: medium; display: block; opacity: 1 !important; visibility: visible !important; margin: 0;">Hand Split (L / R)</div>
-            </div>
-            """
-        )
-
-    # ── 2. LATEST RANGE OF MOTION ────────────────────────────────────────────
-    st.html('<h1 class="title">Latest Range of Motion Record</h1>')
-
-    thumb_mcp, thumb_ip = rom_data["thumb_mcp"], rom_data["thumb_ip"]
-    idx_mcp, idx_pip, idx_dip = rom_data["index_mcp"], rom_data["index_pip"], rom_data["index_dip"]
-    mid_mcp, mid_pip, mid_dip = rom_data["middle_mcp"], rom_data["middle_pip"], rom_data["middle_dip"]
-    ring_mcp, ring_pip, ring_dip = rom_data["ring_mcp"], rom_data["ring_pip"], rom_data["ring_dip"]
-    pinky_mcp, pinky_pip, pinky_dip = rom_data["pinky_mcp"], rom_data["pinky_pip"], rom_data["pinky_dip"]
-
-    st.markdown(
-        f"""
-    | Finger | MCP (°) | PIP (°) | DIP/IP (°) | TAM (°) |
-    | :--- | :---: | :---: | :---: | :---: |
-    | Index | {format_val(idx_mcp)} | {format_val(idx_pip)} | {format_val(idx_dip)} | {get_tam(idx_mcp, idx_pip, idx_dip)} |
-    | Middle | {format_val(mid_mcp)} | {format_val(mid_pip)} | {format_val(mid_dip)} | {get_tam(mid_mcp, mid_pip, mid_dip)} |
-    | Ring | {format_val(ring_mcp)} | {format_val(ring_pip)} | {format_val(ring_dip)} | {get_tam(ring_mcp, ring_pip, ring_dip)} |
-    | Pinky | {format_val(pinky_mcp)} | {format_val(pinky_pip)} | {format_val(pinky_dip)} | {get_tam(pinky_mcp, pinky_pip, pinky_dip)} |
-    | Thumb | {format_val(thumb_mcp)} | — | {format_val(thumb_ip)} | {get_tam(thumb_mcp, thumb_ip)} |
-    """
-    )
 
     # ── 3. EXERCISE PERFORMANCE & PROGRESS ───────────────────────────────────
     if total_sessions > 0:
@@ -331,18 +295,16 @@ if user is not None and user["role_id"] == 1:
 
             with r_cols[9]:
                 existing_fb = (
-                    row["feedback"]
+                    str(row["feedback"]).strip()
                     if "feedback" in sessions.columns and pd.notna(row["feedback"])
                     else ""
                 )
-                btn_label = "Edit Feedback" if existing_fb else "Add Feedback"
-                if st.button(btn_label, key=f"feedback_btn_{idx}", use_container_width=True):
-                    feedback_dialog(patient_id, row["session_datetime"], dt_str, existing_fb)
 
-            st.markdown(
-                "<hr style='margin: 0.25rem 0; border-color: rgba(255,255,255,0.1);'>",
-                unsafe_allow_html=True,
-            )
+                if existing_fb:
+                    st.write(existing_fb)
+                else:
+                    if st.button("Add Feedback", key=f"feedback_btn_{idx}", use_container_width=True):
+                        feedback_dialog(patient_id, row["session_datetime"], dt_str)
     else:
         st.info("This patient has no recorded exercise sessions yet.")
 else:

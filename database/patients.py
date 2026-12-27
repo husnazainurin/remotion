@@ -271,3 +271,22 @@ def save_opposition(session_id, index_count, middle_count, ring_count, pinky_cou
         conn.close()
 
 
+def save_flexion(session_id, grip_count):
+
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO hand_grip_results (session_id, grip_count)
+            VALUES (?, ?)
+            """,
+            (session_id, grip_count),
+        )
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
+
+
+

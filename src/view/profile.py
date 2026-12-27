@@ -7,7 +7,6 @@ import streamlit as st
 from database.patients import (
     get_patient_info,
     update_patient_referral_code,
-    get_rom,
     get_patient_feedback,
 )
 from database.therapists import get_therapist
@@ -18,7 +17,6 @@ user = require_role([PATIENT])
 
 st.session_state["patient_info"] = get_patient_info(st.session_state["user"]["user_id"])
 patient_id = st.session_state["patient_info"]["patient_id"]
-rom = get_rom(patient_id)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 IMAGE_DIR = ROOT_DIR / "assets" / "images"
@@ -168,46 +166,6 @@ if "user" in st.session_state and st.session_state["user"] is not None:
 
     # ── 6. Rehabilitation Modules Section ────────────────────────────────────
     st.html('<div class="section-title">Assigned Rehabilitation Modules</div>')
-
-    # Check if at least one joint value (excluding patient_id) is not None
-    has_rom = bool(rom) and any(
-        value is not None
-        for key, value in rom.items()
-        if key != "patient_id"
-    )
-
-    with st.container():
-        if not has_rom:
-            st.html(
-                f"""
-                <div class="exercise-card">
-                    <div class="card-body">
-                        <h3>Measure your Range of Motion</h3>
-                        <p>It seems like you have not initialize your Range of Motion yet. Start now to get tailored prescription!</p>
-                        <div class="card-meta">
-                            <span>🎯 Target: ROM Estimation</span>
-                        </div>
-                    </div>
-                </div>
-                """
-            )
-        else:
-            st.html(
-                f"""
-                <div class="exercise-card">
-                    <div class="card-body">
-                        <h3>Update ROM</h3>
-                        <p>Feeling like you're improving? Test and update your ROM here!</p>
-                        <div class="card-meta">
-                            <span>🎯 Target: ROM Estimation</span>
-                        </div>
-                    </div>
-                </div>
-                """
-            )
-
-        if st.button("Start ROM Test", key="btn_rom", use_container_width=True):
-            st.switch_page("view/rom_estimation.py")
 
     left_col, right_col = st.columns(2, gap="large")
 

@@ -17,10 +17,10 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.services.video_processor import FlexionVideoProcessor
 from src.services.permissions import PATIENT, require_role
-from database.patients import save_session
+from database.patients import save_session, save_flexion
 
 # Role authentication
-# user = require_role([PATIENT])
+user = require_role([PATIENT])
 
 
 def load_css(file_name):
@@ -231,7 +231,7 @@ with camera_col:
 
     render_score_summary()
 
-    def try_save_completed_session(stats, fallback_duration=0):
+    def try_save_completed_session(stats, fallback_duration=0, ):
         sid = stats.get("session_id")
         if not sid or sid in st.session_state.flexion_saved_sessions:
             return
@@ -254,6 +254,10 @@ with camera_col:
                 st.success(
                     f"Session saved! Duration: {duration_seconds}s • Reps: {stats.get('count', 0)}"
                 )
+
+                save_flexion(saved, stats.get('count'))
+
+
             else:
                 st.error("Could not save session to the database.")
         else:
@@ -337,7 +341,7 @@ while ctx.state.playing:
 
         # Save once if the countdown reaches 0 while still playing
         if stats.get("finished"):
-            try_save_completed_session(stats)
+            try_save_completed_session(stats, )
     time.sleep(0.5)
 
 # Save session if user clicked STOP before the timer hit 0
