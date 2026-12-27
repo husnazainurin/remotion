@@ -66,9 +66,9 @@ pg = st.navigation(
         report,
         hand_strengthening_page,
         hand_opposition_page,
-        faqs_page,
         bubble,
         balloon,
+        faqs_page,
         log_out_page
     ],
     position="top",
