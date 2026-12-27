@@ -80,97 +80,13 @@ def render_image(image_path: Path, alt_text: str = ""):
     """
 
 # ============================================================
-# BANNER SECTION
+# UNIFIED HERO BANNER + LEADERBOARD ARENA SECTION
 # ============================================================
 
 banner_image = render_image(
     IMAGE_DIR / "mainpage_banner.png",
     "ReMOTION rehabilitation application preview",
 )
-
-st.html(
-    f"""
-    <section class="banner-section">
-
-        <div class="banner-content">
-
-            <div class="banner-eyebrow">
-                YOUR JOURNEY BEGINS HERE
-            </div>
-
-            <h1 class="banner-title">
-                Recovery,
-                <br>
-                <span class="gradient-text">reimagined.</span>
-            </h1>
-
-            <div class="banner-caption">
-                <span>Because everyone deserves a second chance.</span>
-            </div>
-
-            <p class="banner-description">
-                ReMOTION is an intelligent rehabilitation platform
-                designed to support hand exercise assessment through
-                markerless gesture recognition and movement analysis.
-            </p>
-
-            <div class="banner-buttons">
-
-                <a href="#about" class="primary-button">
-                    Discover ReMOTION
-                    <span>↗</span>
-                </a>
-
-                <a href="#developers" class="secondary-button">
-                    Meet the team
-                </a>
-
-            </div>
-
-
-        </div>
-
-        <div class="banner-visual">
-
-            <div class="visual-glow"></div>
-
-            <div class="banner-image-container">
-                {banner_image}
-            </div>
-
-            <div class="floating-label label-top">
-                <span class="label-icon">✦</span>
-                <div>
-                    <strong>Intelligent Assessment</strong>
-                    <small>Movement analysis</small>
-                </div>
-            </div>
-
-            <div class="floating-label label-bottom">
-                <span class="label-icon peach-icon">↗</span>
-                <div>
-                    <strong>Quantified Progress</strong>
-                    <small>Exercise monitoring</small>
-                </div>
-            </div>
-
-            <div class="visual-number">
-                <span>R</span>
-            </div>
-
-        </div>
-
-    </section>
-    """
-)
-
-render_chatbot()
-
-# ============================================================
-# LEADERBOARD ARENA SECTION
-# ============================================================
-
-from database.users import get_leaderboard_scores
 
 
 def build_podium_board(records):
@@ -239,60 +155,160 @@ bubble_board_html = build_podium_board(leaderboard_data["bubble"])
 
 st.html(
     f"""
-    <section class="leaderboard-arena-wrap reveal" id="leaderboard">
+    <div class="hero-arena-master">
 
-        <div class="section-label">
-            <span class="section-number">04</span>
-            <span>LEADERBOARD ARENA</span>
-        </div>
+        <!-- Abstract Ambient Mesh & Glowing Rings -->
+        <svg class="master-abstract-bg" viewBox="0 0 1440 1200" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="waveGrad1" x1="0" y1="0" x2="1440" y2="1200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#9498FF" stop-opacity="0.30"/>
+                    <stop offset="50%" stop-color="#777CE8" stop-opacity="0.08"/>
+                    <stop offset="100%" stop-color="#FFC694" stop-opacity="0.28"/>
+                </linearGradient>
+                <pattern id="dotGrid" width="38" height="38" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.2" fill="#9498FF" fill-opacity="0.20"/>
+                </pattern>
+            </defs>
 
-        <div class="section-heading-row">
-            <div>
-                <h2 class="section-title">
-                    Top <span class="gradient-text">performers.</span>
-                </h2>
-                <p class="section-subtitle">
-                    Dare to challenge the best? Beat the clock and take the #1 spot.
+            <rect width="1440" height="1200" fill="url(#dotGrid)"/>
+            <path d="M-100 580 C 340 440, 720 760, 1540 520" stroke="url(#waveGrad1)" stroke-width="2.5"/>
+            <path d="M-100 660 C 400 510, 780 840, 1540 610" stroke="url(#waveGrad1)" stroke-width="1.5"/>
+            <path d="M-100 1020 C 420 1160, 960 800, 1540 1000" stroke="url(#waveGrad1)" stroke-width="2"/>
+            <circle cx="1280" cy="640" r="200" stroke="#FFC694" stroke-opacity="0.14" stroke-width="1.5"/>
+            <circle cx="1280" cy="640" r="135" stroke="#9498FF" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="6 6"/>
+            <circle cx="150" cy="1040" r="220" stroke="#9498FF" stroke-opacity="0.14" stroke-width="1.5"/>
+        </svg>
+
+        <!-- 1. HERO BANNER -->
+        <section class="banner-section">
+
+            <div class="banner-content">
+
+                <div class="banner-eyebrow">
+                    YOUR JOURNEY BEGINS HERE
+                </div>
+
+                <h1 class="banner-title">
+                    Recovery,
+                    <br>
+                    <span class="gradient-text">reimagined.</span>
+                </h1>
+
+                <div class="banner-caption">
+                    <span>Because everyone deserves a second chance.</span>
+                </div>
+
+                <p class="banner-description">
+                    ReMOTION is an intelligent rehabilitation platform
+                    designed to support hand exercise assessment through
+                    markerless gesture recognition and movement analysis.
                 </p>
-            </div>
-        </div>
 
-        <div class="arena-grid">
+                <div class="banner-buttons">
 
-            <div class="arena-panel">
-                <div class="arena-panel-header">
-                    <div class="arena-title-group">
-                        <div class="arena-icon">🎈</div>
-                        <div>
-                            <h3>Balloon Pump</h3>
-                            <p>Hand Flexion &amp; Extension</p>
-                        </div>
-                    </div>
-                    <span class="arena-pill">TOP 6</span>
+                    <a href="#about" class="primary-button">
+                        Discover ReMOTION
+                        <span>↗</span>
+                    </a>
+
+                    <a href="#developers" class="secondary-button">
+                        Meet the team
+                    </a>
+
                 </div>
-                {balloon_board_html}
+
             </div>
 
-            <div class="arena-panel">
-                <div class="arena-panel-header">
-                    <div class="arena-title-group">
-                        <div class="arena-icon peach">🫧</div>
-                        <div>
-                            <h3>Bubble Pop</h3>
-                            <p>Thumb Opposition</p>
-                        </div>
-                    </div>
-                    <span class="arena-pill peach">TOP 6</span>
+            <div class="banner-visual">
+
+                <div class="visual-glow"></div>
+
+                <div class="banner-image-container">
+                    {banner_image}
                 </div>
-                {bubble_board_html}
+
+                <div class="floating-label label-top">
+                    <span class="label-icon">✦</span>
+                    <div>
+                        <strong>Intelligent Assessment</strong>
+                        <small>Movement analysis</small>
+                    </div>
+                </div>
+
+                <div class="floating-label label-bottom">
+                    <span class="label-icon peach-icon">↗</span>
+                    <div>
+                        <strong>Quantified Progress</strong>
+                        <small>Exercise monitoring</small>
+                    </div>
+                </div>
+
+                <div class="visual-number">
+                    <span>R</span>
+                </div>
+
             </div>
 
-        </div>
+        </section>
 
-    </section>
+        <!-- 2. LEADERBOARD ARENA -->
+        <section class="leaderboard-arena-wrap" id="leaderboard">
+            <div class="arena-inner-content">
+                <div class="section-label">
+                    <span class="section-number">01</span>
+                    <span>LEADERBOARD ARENA</span>
+                </div>
+
+                <div class="section-heading-row">
+                    <div>
+                        <h2 class="section-title">
+                            Top <span class="gradient-text">performers.</span>
+                        </h2>
+                        <p class="section-subtitle">
+                            Dare to challenge the best? Beat the clock and take the #1 spot.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="arena-grid">
+
+                    <div class="arena-panel">
+                        <div class="arena-panel-header">
+                            <div class="arena-title-group">
+                                <div class="arena-icon">🎈</div>
+                                <div>
+                                    <h3>Balloon Pump</h3>
+                                    <p>Hand Flexion &amp; Extension</p>
+                                </div>
+                            </div>
+                            <span class="arena-pill">TOP 6</span>
+                        </div>
+                        {balloon_board_html}
+                    </div>
+
+                    <div class="arena-panel">
+                        <div class="arena-panel-header">
+                            <div class="arena-title-group">
+                                <div class="arena-icon peach">🫧</div>
+                                <div>
+                                    <h3>Bubble Pop</h3>
+                                    <p>Thumb Opposition</p>
+                                </div>
+                            </div>
+                            <span class="arena-pill peach">TOP 6</span>
+                        </div>
+                        {bubble_board_html}
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>
     """
 )
 
+render_chatbot()
 # ============================================================
 # INTRODUCTION SECTION
 # ============================================================
@@ -301,7 +317,7 @@ st.html(
     <section class="about-section reveal" id="about">
 
         <div class="section-label">
-            <span class="section-number">01</span>
+            <span class="section-number">02</span>
             <span>ABOUT THE PROJECT</span>
         </div>
 
@@ -336,7 +352,7 @@ st.html(
 
                 <details class="feature-item" name="remotion-features">
                 <summary class="feature-header">
-                <span class="feature-index">01</span>
+                <span class="feature-index">02</span>
                 <span>Real-time, markerless hand tracking</span>
                 <span class="feature-arrow">↗</span>
                 </summary>
@@ -399,7 +415,7 @@ st.html(
     <section class="developers-section reveal" id="developers">
 
         <div class="section-label">
-            <span class="section-number">02</span>
+            <span class="section-number">03</span>
             <span>THE PEOPLE BEHIND REMOTION</span>
         </div>
 
@@ -413,11 +429,6 @@ st.html(
                 <p class="section-subtitle">
                     Three minds. One shared vision.
                 </p>
-            </div>
-
-            <div class="team-count">
-                <span>03</span>
-                <small>DEVELOPERS</small>
             </div>
 
         </div>
@@ -519,7 +530,7 @@ st.html(
     <section class="collaborators-section reveal" id="collaborators">
 
         <div class="section-label">
-            <span class="section-number">03</span>
+            <span class="section-number">04</span>
             <span>OUR COLLABORATORS</span>
         </div>
 
