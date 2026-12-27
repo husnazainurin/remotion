@@ -180,6 +180,7 @@ with camera_col:
 
         def recv(self, frame):
             img = frame.to_ndarray(format="bgr24")
+    
             annotated_frame, result = self.landmarker.process_frame(img)
 
             #Start timer on first frame and count down
