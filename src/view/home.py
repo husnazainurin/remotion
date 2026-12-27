@@ -196,33 +196,62 @@ st.html(
                 </p>
 
                 <p class="about-description">
-                    ReMOTION aims to make rehabilitation exercise
-                    assessment more accessible through intelligent
-                    movement tracking and automated feedback.
+                    ReMOTION aims to makes hand physical therapy simpler, 
+                    more engaging, and accessible from home.
 
-                    Replace this paragraph with your project's
-                    objectives, motivation, and key contributions.
+                    Using just a standard webcam, our smart web platform
+                    tracks your hand movements in real time, guides you
+                    through interactive therapy exercises, and turns daily
+                    recovery into a motivating, game-like experience. All of
+                    these while keeping your progress safely tracked in the cloud. 
                 </p>
 
                 <div class="feature-list">
 
-                    <div class="feature-item">
-                        <span class="feature-index">01</span>
-                        <span>Markerless hand tracking</span>
-                        <span class="feature-arrow">↗</span>
-                    </div>
+                <details class="feature-item" name="remotion-features">
+                <summary class="feature-header">
+                <span class="feature-index">01</span>
+                <span>Real-time, markerless hand tracking</span>
+                <span class="feature-arrow">↗</span>
+                </summary>
+                <div class="feature-details">
+                <p>Uses your standard webcam to capture hand landmarks via <strong>MediaPipe</strong> and classify gestures with a trained <strong>Support Vector Machine (SVM)</strong> model with no wearable sensors required.</p>
+                <ul class="feature-bullets">
+                <li><strong>Exercise Modules:</strong> Hand Flexion &amp; Extension, and Thumb Opposition &amp; Repositioning.</li>
+                <li><strong>Validated Accuracy:</strong> MediaPipe-SVM outperformed MediaPipe-LSTM in comparative testing with <strong>99.86% accuracy</strong> and <strong>4.37% MAPE</strong>.</li>
+                </ul>
+                </div>
+                </details>
 
-                    <div class="feature-item">
-                        <span class="feature-index">02</span>
-                        <span>Intelligent movement assessment</span>
-                        <span class="feature-arrow">↗</span>
-                    </div>
+                <details class="feature-item" name="remotion-features">
+                <summary class="feature-header">
+                <span class="feature-index">02</span>
+                <span>Fun, Guided Exercises</span>
+                <span class="feature-arrow">↗</span>
+                </summary>
+                <div class="feature-details">
+                <p>Turns repetitive physical therapy into interactive <strong>1-minute mini-games</strong> designed to boost motivation and keep users consistent throughout recovery:</p>
+                <ul class="feature-bullets">
+                <li><strong>Balloon Pump (Hand Flexion &amp; Extension):</strong> Extending the palm inflates a virtual balloon and every 5 pumps pops it, earning points for each pump and pop.</li>
+                <li><strong>Bubble Pop (Thumb Opposition):</strong> On-screen cues highlight a target finger; pinching that finger with the thumb pops the bubble to score points.</li>
+                </ul>
+                </div>
+                </details>
 
-                    <div class="feature-item">
-                        <span class="feature-index">03</span>
-                        <span>Progress monitoring</span>
-                        <span class="feature-arrow">↗</span>
-                    </div>
+                <details class="feature-item" name="remotion-features">
+                <summary class="feature-header">
+                <span class="feature-index">03</span>
+                <span>Cloud Progress Tracking</span>
+                <span class="feature-arrow">↗</span>
+                </summary>
+                <div class="feature-details">
+                <p>Powered by <strong>Azure SQL</strong>, every patient's exercise results are securely stored and synced in real time to support seamless remote care:</p>
+                <ul class="feature-bullets">
+                <li><strong>Real-Time Therapist Monitoring:</strong> Allows assigned therapists to track and review patient recovery progress remotely at any time.</li>
+                <li><strong>Fewer Clinic Visits:</strong> Reduces the need for frequent in-person meetups, making rehabilitation more convenient and accessible for both patients and therapists.</li>
+                </ul>
+                </div>
+                </details>
 
                 </div>
 
@@ -332,8 +361,6 @@ for column, developer in zip(fill_column, developers):
                         <p>{developer["role"]}</p>
                     </div>
 
-                    <span class="developer-arrow">↗</span>
-
                 </div>
 
             </div>
@@ -345,11 +372,22 @@ for column, developer in zip(fill_column, developers):
 # COLLABORATORS SECTION
 # ============================================================
 
-collaborator_image = render_image(
-    IMAGE_DIR / "collab.jpg",
-    "ReMOTION collaborators",
-)
+collab_photos = [
+    {"image": "colab.jpeg", "caption": "Institut Endokrin, Hospital Putrajaya"},
+    {"image": "collab2.jpeg", "caption": "Clinical Consultation Session"},
+    {"image": "collab3.jpeg", "caption": "System Discussion & Requirement Review"},
+    {"image": "collab4.jpg", "caption": "Initial Visit"},
+]
 
+photos_html = ""
+for photo in collab_photos:
+    img_tag = render_image(IMAGE_DIR / photo["image"], photo["caption"])
+    photos_html += f"""
+        <div class="collab-photo-card">
+            {img_tag}
+            <div class="collab-photo-badge">{photo["caption"]}</div>
+        </div>
+    """
 st.html(
     f"""
     <section class="collaborators-section reveal" id="collaborators">
@@ -368,9 +406,10 @@ st.html(
                 </h2>
 
                 <p>
-                    [Insert information about your collaborators,
-                    research partners, institutions, or supporting
-                    organisations here.]
+                    ReMOTION is developed in collaboration with clinical specialists at
+                    <strong>Institut Endokrin, Hospital Putrajaya</strong>, aligning our
+                    automated hand exercises and remote progress tracking with real-world
+                    rehabilitation practices.
                 </p>
 
                 <div class="collaborator-caption">
@@ -379,8 +418,8 @@ st.html(
 
             </div>
 
-            <div class="collaborator-visual">
-                {collaborator_image}
+            <div class="collaborator-gallery count-{len(collab_photos)}">
+                {photos_html}
             </div>
 
         </div>
@@ -410,7 +449,7 @@ st.html(
         <div class="footer-contact">
             <span>📧 <a href="mailto:h.zainurin@student.iium.edu.my">h.zainurin@student.iium.edu.my</a></span>
             <span>📧 <a href="mailto:norhanim.ahmad@student.iium.edu.my">norhanim.ahmad@student.iium.edu.my</a></span>
-            <span>📞 +60 3-1234 5678</span>
+            <span>📞 +6011-3725 0955</span>
             <span>🕒 Mon – Fri, 9:00 AM – 6:00 PM</span>
         </div>
 
