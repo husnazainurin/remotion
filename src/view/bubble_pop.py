@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 import streamlit.components.v1 as components
 
+import cv2
 import streamlit as st
 from streamlit_webrtc import webrtc_streamer
 
@@ -24,6 +25,16 @@ from database.patients import save_session
 user = require_role([PATIENT])
 
 
+class MirroredBubblePopProcessor(BubblePopVideoProcessor):
+    """Mirrors the incoming webcam frame before processing so HUD text remains un-mirrored."""
+
+    def recv(self, frame):
+        img = frame.to_ndarray(format="bgr24")
+        img = cv2.flip(img, 1)
+        mirrored_frame = frame.from_ndarray(img, format="bgr24")
+        return super().recv(mirrored_frame)
+
+
 def load_css(file_name: str):
     css_path = ROOT_DIR / "css" / file_name
     if css_path.exists():
@@ -32,6 +43,7 @@ def load_css(file_name: str):
 
 load_css("profile.css")
 load_css("exercise.css")
+
 
 def render_game_audio(pop_count: int, is_playing: bool, muted: bool = False):
     """
@@ -124,6 +136,7 @@ def render_game_audio(pop_count: int, is_playing: bool, muted: bool = False):
         width=0,
     )
 
+
 st.html(
     """
     <style>
@@ -207,7 +220,7 @@ with camera_col:
 
     ctx = webrtc_streamer(
         key="bubble_pop_game",
-        video_processor_factory=lambda: BubblePopVideoProcessor(duration=GAME_DURATION),
+        video_processor_factory=lambda: MirroredBubblePopProcessor(duration=GAME_DURATION),
         media_stream_constraints={
             "video": {
                 "width": {"ideal": 1280},
