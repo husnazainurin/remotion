@@ -288,5 +288,40 @@ def save_flexion(session_id, grip_count):
         cursor.close()
         conn.close()
 
+def save_balloon_score(username, score):
+
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO balloon_score (username, score)
+            VALUES (?, ?)
+            """,
+            (username, score),
+        )
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def save_bubble_score(username, score):
+
+    conn = init_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            """
+            INSERT INTO bubble_results (username, score)
+            VALUES (?, ?)
+            """,
+            (username, score),
+        )
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
+
 
 

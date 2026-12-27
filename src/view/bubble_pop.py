@@ -19,7 +19,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.services.bubble_pop_processor import BubblePopVideoProcessor
 from src.services.permissions import PATIENT, require_role
-from database.patients import save_session
+from database.patients import save_bubble_score
 
 # Role authentication
 user = require_role([PATIENT])
@@ -143,6 +143,43 @@ st.html(
         iframe[title*="webrtc"] {
             min-height: 60px !important;
         }
+        @keyframes finishCardPop {
+            0% { transform: translateY(10px) scale(0.97); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .finish-card {
+            margin-top: 16px;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            animation: finishCardPop 0.4s ease-out;
+        }
+        .finish-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .finish-stat {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .finish-stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+        }
+        .finish-stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
+        }
     </style>
     """
 )
@@ -231,34 +268,66 @@ with camera_col:
         async_processing=True,
     )
 
+    result_box = st.empty()
+
+    def render_finish_card(username: str, score: int, pops: int, duration_seconds: int):
+        result_box.html(
+            f"""
+            <div class="finish-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6ee7b7;">
+                            ✅ Progress Saved
+                        </div>
+                        <h3 style="margin: 4px 0 2px 0; color: #f8fafc;">Great job, {username}!</h3>
+                        <p style="margin: 0; font-size: 0.9rem; color: #cbd5e1;">
+                            You completed your Bubble Pop session. Click <strong>START</strong> whenever you're ready for another round.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="finish-stats">
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Final Score</div>
+                        <div class="finish-stat-value" style="color: #facc15;">{score}</div>
+                    </div>
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Bubbles Popped</div>
+                        <div class="finish-stat-value" style="color: #38bdf8;">{pops}</div>
+                    </div>
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Duration</div>
+                        <div class="finish-stat-value" style="color: #4ade80;">{duration_seconds}s</div>
+                    </div>
+                </div>
+            </div>
+            """
+        )
+
     def try_save_completed_session(stats, fallback_duration=0):
         sid = stats.get("session_id")
         if not sid or sid in st.session_state.bubble_saved_sessions:
             return
 
         duration_seconds = int(stats.get("elapsed") or fallback_duration)
-        session_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        patient_id = st.session_state.get("patient_info", {}).get("patient_id")
+        score = int(stats.get("score", 0))
+        pops = int(stats.get("reps", 0))
+
+        # Retrieve username from the logged-in user stored by logIn.py
+        current_user = st.session_state.get("user") or {}
+        username = current_user.get("username")
 
         st.session_state.bubble_saved_sessions.add(sid)
 
-        if patient_id is not None:
-            saved = save_session(
-                patient_id=patient_id,
-                exercise_id=EXERCISE_ID,
-                hand_side=HAND_SIDE,
-                duration_seconds=duration_seconds,
-                date=session_date,
-            )
-            if saved:
-                st.success(
-                    f"Session saved! Score: {stats.get('score', 0)} • "
-                    f"Bubbles Popped: {stats.get('reps', 0)}"
-                )
-            else:
-                st.error("Could not save session to the database.")
+        if username:
+            try:
+                save_bubble_score(username=username, score=score)
+                render_finish_card(username, score, pops, duration_seconds)
+                st.balloons()
+            except Exception as e:
+                result_box.error(f"Could not save session to the database: {e}")
         else:
-            st.warning("Session finished, but patient_id was not found in session state.")
+            result_box.warning("Session finished, but username was not found in `st.session_state['user']`.")
 
 
 with guide_col:
@@ -313,6 +382,7 @@ with guide_col:
 if ctx.state.playing and not st.session_state.bubble_session_active:
     st.session_state.bubble_session_active = True
     st.session_state.bubble_session_start_wall = time.time()
+    result_box.empty()
 
 while ctx.state.playing:
     if ctx.video_processor:

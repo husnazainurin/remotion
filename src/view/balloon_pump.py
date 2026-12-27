@@ -19,6 +19,10 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.services.video_processor import FlexionVideoProcessor
 from src.services.permissions import PATIENT, require_role
+from database.patients import save_balloon_score
+
+user = require_role([PATIENT])
+
 
 class BalloonFlexionProcessor(FlexionVideoProcessor):
     """Wraps FlexionVideoProcessor without modifying video_processor.py."""
@@ -96,13 +100,6 @@ class BalloonFlexionProcessor(FlexionVideoProcessor):
         self._draw_balloon_overlay(img)
         return out_frame.from_ndarray(img, format="bgr24")
 
-# === [DATABASE PLACEHOLDER START - UNCOMMENT WHEN INTEGRATING SQL DB] ===
-# from database.patients import save_session
-# ========================================================================
-
-# Role authentication
-# user = require_role([PATIENT])
-
 
 def load_css(file_name):
     css_path = ROOT_DIR / "css" / file_name
@@ -112,6 +109,7 @@ def load_css(file_name):
 
 load_css("profile.css")
 load_css("exercise.css")
+
 
 def render_balloon_audio(pumps_total: int, balloons_popped: int, is_playing: bool, muted: bool = False):
     """
@@ -232,7 +230,8 @@ def render_balloon_audio(pumps_total: int, balloons_popped: int, is_playing: boo
         width=0,
     )
 
-# Prevent the WebRTC START/STOP bar from ever collapsing to 0px height & add pop animation
+
+# Prevent the WebRTC START/STOP bar from ever collapsing to 0px height & add animations
 st.html(
     """
     <style>
@@ -247,6 +246,43 @@ st.html(
         .circle-pop-anim {
             transform-origin: center;
             animation: circlePopBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes finishCardPop {
+            0% { transform: translateY(10px) scale(0.97); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .finish-card {
+            margin-top: 16px;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.12));
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            animation: finishCardPop 0.4s ease-out;
+        }
+        .finish-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .finish-stat {
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .finish-stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+        }
+        .finish-stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-top: 4px;
         }
     </style>
     """
@@ -392,6 +428,8 @@ with camera_col:
         async_processing=True,
     )
 
+    result_box = st.empty()
+
     st.html(
         """
         <div class="calibration-strip">
@@ -402,6 +440,40 @@ with camera_col:
         """
     )
 
+    def render_finish_card(username: str, score: int, balloons_popped: int, duration_seconds: int):
+        result_box.html(
+            f"""
+            <div class="finish-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6ee7b7;">
+                            ✅ Progress Saved
+                        </div>
+                        <h3 style="margin: 4px 0 2px 0; color: #f8fafc;">Great job, {username}!</h3>
+                        <p style="margin: 0; font-size: 0.9rem; color: #cbd5e1;">
+                            You completed your Balloon Pump Challenge. Click <strong>START</strong> whenever you're ready for another round.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="finish-stats">
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Final Score</div>
+                        <div class="finish-stat-value" style="color: #facc15;">{score} pts</div>
+                    </div>
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Balloons Popped</div>
+                        <div class="finish-stat-value" style="color: #38bdf8;">{balloons_popped}</div>
+                    </div>
+                    <div class="finish-stat">
+                        <div class="finish-stat-label">Duration</div>
+                        <div class="finish-stat-value" style="color: #4ade80;">{duration_seconds}s</div>
+                    </div>
+                </div>
+            </div>
+            """
+        )
+
     def try_save_completed_session(stats, fallback_duration=0):
         sid = stats.get("session_id")
         if not sid or sid in st.session_state.flexion_saved_sessions:
@@ -411,38 +483,22 @@ with camera_col:
         game = calculate_game_metrics(stats.get("count", 0))
         final_score = game["score"]
         balloons_popped = game["balloons_popped"]
-        session_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        patient_id = st.session_state.get("patient_info", {}).get("patient_id")
+
+        # Retrieve username from the logged-in user stored by logIn.py
+        current_user = st.session_state.get("user") or {}
+        username = current_user.get("username")
 
         st.session_state.flexion_saved_sessions.add(sid)
 
-        # === [DATABASE PLACEHOLDER START - UNCOMMENT WHEN INTEGRATING SQL DB] ===
-        # if patient_id is not None:
-        #     saved = save_session(
-        #         patient_id=patient_id,
-        #         exercise_id=EXERCISE_ID,
-        #         hand_side=HAND_SIDE,
-        #         duration_seconds=duration_seconds,
-        #         date=session_date,
-        #         score=final_score,               # Update SQL table/function to store score
-        #         balloons_popped=balloons_popped, # Optional: store total balloons popped
-        #     )
-        #     if saved:
-        #         st.success(
-        #             f"🎉 Score saved to SQL database! Score: {final_score} pts | Balloons Popped: {balloons_popped}"
-        #         )
-        #     else:
-        #         st.error("Could not save game score to the database.")
-        # else:
-        #     st.warning("Round finished, but patient_id was not found in session state.")
-        # === [DATABASE PLACEHOLDER END] =========================================
-
-        # Temporary test feedback while SQL database is commented out:
-        st.info(
-            f"🧪 [DB Test Mode] Round Finished — Score: **{final_score} pts** | "
-            f"Balloons Popped: **{balloons_popped}** | Duration: **{duration_seconds}s** "
-            f"(Player ID: `{patient_id or 'Guest'}`)"
-        )
+        if username:
+            try:
+                save_balloon_score(username=username, score=final_score)
+                render_finish_card(username, final_score, balloons_popped, duration_seconds)
+                st.balloons()
+            except Exception as e:
+                result_box.error(f"Could not save game score to the database: {e}")
+        else:
+            result_box.warning("Round finished, but no logged-in user (`st.session_state['user']['username']`) was found.")
 
 
 with game_col:
@@ -512,7 +568,6 @@ with game_col:
                 <text x="140" y="156" text-anchor="middle" fill="#facc15" font-size="17" font-weight="800" font-family="sans-serif">+{POINTS_PER_PUMP + POP_BONUS_POINTS} PTS</text>
             </svg>
             """
-            status_prompt = "🎉 Balloon popped! Open & close your hand to inflate the next one!"
         else:
             pumps_left = PUMPS_TO_POP - pumps
             label_y = knot_y - int(118 * scale) + 6
@@ -552,9 +607,6 @@ with game_col:
                 {points_float}
             </svg>
             """
-            status_prompt = (
-                f"Fill the dashed balloon outline: <strong>{pumps_left} pump{'s' if pumps_left != 1 else ''}</strong> left to POP!"
-            )
 
         balloon_box.html(
             f"""
@@ -570,12 +622,6 @@ with game_col:
                     <span style="background: rgba(250, 204, 21, 0.15); color: #facc15; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;">
                         Goal: {pumps} / {PUMPS_TO_POP}
                     </span>
-                </div>
-
-                <!-- Circular Expanding Balloon Stage -->
-                <div style="background: radial-gradient(circle at center, {color['glow']} 0%, rgba(15,23,42,0.55) 72%); border-radius: 16px; padding: 14px; margin: 12px 0; border: 1px solid rgba(255,255,255,0.08);">
-                    {svg_circle}
-                    <p style="margin: 4px 0 0 0; font-size: 0.92rem; color: #e2e8f0;">{status_prompt}</p>
                 </div>
 
                 <!-- Game Scoreboard Cards -->
@@ -620,12 +666,7 @@ with game_col:
 if ctx.state.playing and not st.session_state.flexion_session_active:
     st.session_state.flexion_session_active = True
     st.session_state.flexion_session_start_wall = time.time()
-
-# Update header and expanding circle live while camera is running
-# Track session start when camera starts playing
-if ctx.state.playing and not st.session_state.flexion_session_active:
-    st.session_state.flexion_session_active = True
-    st.session_state.flexion_session_start_wall = time.time()
+    result_box.empty()
 
 last_audio_sig = None
 
@@ -667,20 +708,6 @@ if not ctx.state.playing and st.session_state.flexion_session_active:
 
     with audio_box:
         render_balloon_audio(pumps_total=0, balloons_popped=0, is_playing=False, muted=True)
-
-    try_save_completed_session(
-        st.session_state.flexion_last_stats,
-        fallback_duration=elapsed_wall,
-    )
-
-# Save session if user clicked STOP before the timer hit 0
-if not ctx.state.playing and st.session_state.flexion_session_active:
-    elapsed_wall = 0
-    if st.session_state.flexion_session_start_wall is not None:
-        elapsed_wall = int(round(time.time() - st.session_state.flexion_session_start_wall))
-
-    st.session_state.flexion_session_active = False
-    st.session_state.flexion_session_start_wall = None
 
     try_save_completed_session(
         st.session_state.flexion_last_stats,
