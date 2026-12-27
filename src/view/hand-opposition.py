@@ -21,7 +21,7 @@ from services.permissions import PATIENT, require_role
 user = require_role([PATIENT])
 
 st.set_page_config(
-    page_title="Hand Opposition | ReMOTION",
+    page_title="Thumb Opposition | ReMOTION",
     layout="wide",
 )
 
@@ -80,7 +80,7 @@ st.html(
         <div class="exercise-hero-content">
             <div>
                 <span class="module-pill">Full-Hand Coordination &amp; Dexterity</span>
-                <h1>Hand Opposition Exercise</h1>
+                <h1>Thumb Opposition Exercise</h1>
                 <p>Touch the tip of your thumb to each fingertip in sequence—index, middle, ring, and pinky finger—continuously for 1 minute.</p>
             </div>
         </div>

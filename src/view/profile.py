@@ -179,7 +179,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                     <span class="tag tag-primary">Module 01 • Grip &amp; Flexion</span>
                 </div>
                 <div class="card-body">
-                    <h3>Hand Strengthening</h3>
+                    <h3>Hand Flexion</h3>
                     <p>Full-hand opening and closing movement to improve finger flexion and grip strength.</p>
                     <div class="card-meta">
                         <span>🎯 Target: Finger Flexion</span>
@@ -188,7 +188,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             </div>
             """
         )
-        if st.button("Start Hand Strengthening", key="btn_strengthening", use_container_width=True):
+        if st.button("Start Hand Flexion", key="btn_strengthening", use_container_width=True):
             st.switch_page("view/hand-strengthening.py")
 
     # Hand Opposition
@@ -201,7 +201,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
                     {exercise2_image}
                 </div>
                 <div class="card-body">
-                    <h3>Hand Opposition</h3>
+                    <h3>Thumb Opposition</h3>
                     <p>Thumb-to-fingertip touch sequence to restore fine motor coordination and dexterity.</p>
                     <div class="card-meta">
                         <span>🎯 Target: Thumb Opposition</span>
@@ -210,7 +210,7 @@ if "user" in st.session_state and st.session_state["user"] is not None:
             </div>
             """
         )
-        if st.button("Start Hand Opposition ", key="btn_opposition", use_container_width=True):
+        if st.button("Start Thumb Opposition ", key="btn_opposition", use_container_width=True):
             st.switch_page("view/hand-opposition.py")
 
     # ── 7. Care Team & Data Privacy Section ──────────────────────────────────
