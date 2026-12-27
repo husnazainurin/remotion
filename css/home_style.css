@@ -655,57 +655,93 @@ hr {
 
 /* Feature list */
 
+/* Feature list */
+
 .feature-list {
     border-top: 1px solid var(--border);
 }
 
-
 .feature-item {
-    display: grid;
-
-    grid-template-columns: 45px 1fr 25px;
-
-    align-items: center;
-
-    gap: 12px;
-
     padding: 18px 0;
-
     border-bottom: 1px solid var(--border);
-
-    color: var(--text-primary);
-
-    font-size: 0.85rem;
-    font-weight: 650;
-
-    transition:
-        padding 0.25s ease,
-        color 0.25s ease;
+    transition: padding 0.25s ease;
 }
-
 
 .feature-item:hover {
     padding-left: 8px;
+}
 
+.feature-header {
+    display: grid;
+    grid-template-columns: 45px 1fr 25px;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+    transition: color 0.25s ease;
+}
+
+/* Hides default browser arrow on <summary> */
+.feature-header::-webkit-details-marker,
+.feature-header::marker {
+    display: none;
+    content: "";
+}
+
+.feature-item:hover .feature-header,
+.feature-item[open] .feature-header {
     color: var(--primary-dark);
 }
 
-
 .feature-index {
     color: var(--primary-dark);
-
     font-size: 0.72rem;
     font-weight: 800;
 }
 
-
 .feature-arrow {
     color: var(--primary);
-
     text-align: right;
+    transition: transform 0.3s ease;
 }
 
+/* Rotates the arrow downward when clicked */
+.feature-item[open] .feature-arrow {
+    transform: rotate(90deg);
+}
 
+.feature-details {
+    padding-top: 12px;
+    padding-left: 57px; /* aligns cleanly under the title text */
+    padding-right: 25px;
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    font-weight: 400;
+    line-height: 1.75;
+}
+
+.feature-details p {
+    margin: 0 0 10px 0;
+}
+
+.feature-details p:last-child {
+    margin-bottom: 0;
+}
+
+.feature-bullets {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.feature-bullets li::marker {
+    color: var(--primary-dark);
+}
 /* ------------------------------------------------------------
 7. DEVELOPERS SECTION
    ------------------------------------------------------------ */
@@ -944,97 +980,117 @@ hr {
 8. COLLABORATORS SECTION
    ------------------------------------------------------------ */
 
+/* ------------------------------------------------------------
+8. COLLABORATORS SECTION
+   ------------------------------------------------------------ */
+
 .collaborators-section {
     padding: 5rem 0 3rem;
-
     margin-top: 4rem;
     margin-bottom: 3rem;
 }
 
-
 .collaborator-container {
     display: grid;
-
-    grid-template-columns: 1fr 0.8fr;
-
+    grid-template-columns: 0.85fr 1.15fr;
     gap: 3rem;
-
     align-items: center;
-
     padding: 3.5rem;
-
     background:
         linear-gradient(120deg,
             #F0F0FF 0%,
             #FFFFFF 55%,
             #FFF0E2 100%);
-
     border: 1px solid rgba(148, 152, 255, 0.15);
-
     border-radius: var(--radius-large);
-
     overflow: hidden;
 }
 
-
 .collaborator-text h2 {
     color: var(--text-primary);
-
     font-size: clamp(2.5rem, 4vw, 3.7rem);
-
     font-weight: 800;
-
     letter-spacing: -2px;
-
     margin: 0 0 1.5rem;
 }
 
-
 .collaborator-text p {
-    max-width: 500px;
-
+    max-width: 460px;
     color: var(--text-secondary);
-
     font-size: 0.95rem;
     line-height: 1.9;
-
     margin-bottom: 2rem;
 }
 
-
 .collaborator-caption {
     color: var(--primary-dark);
-
     font-size: 0.65rem;
     font-weight: 800;
-
     letter-spacing: 1.5px;
 }
 
-
-.collaborator-visual {
-    display: flex;
-
+.partner-pill {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-
-    min-height: 220px;
-
-    padding: 1rem;
-
-    background: rgba(255, 255, 255, 0.65);
-
-    border: 1px dashed rgba(148, 152, 255, 0.5);
-
-    border-radius: 20px;
+    padding: 6px 14px;
+    margin-bottom: 1.1rem;
+    background: rgba(148, 152, 255, 0.14);
+    color: var(--primary-dark);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
+/* Bento Photo Grid (Looks great with 3 or 4 photos!) */
+.collaborator-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
 
-.collaborator-visual img {
-    max-width: 100%;
-    max-height: 180px;
+/* Makes the first featured photo span full width across the top when there are 3 photos */
+.collaborator-gallery.count-3 .collab-photo-card:first-child {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+}
 
-    object-fit: contain;
+.collab-photo-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 12px 30px rgba(45, 45, 85, 0.1);
+    aspect-ratio: 4 / 3;
+    background: #FFFFFF;
+}
+
+.collab-photo-card img.custom-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.4s ease;
+}
+
+.collab-photo-card:hover img.custom-image {
+    transform: scale(1.04);
+}
+
+.collab-photo-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 7px 10px;
+    background: rgba(23, 23, 34, 0.75);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 10px;
+    text-align: center;
 }
 
 
